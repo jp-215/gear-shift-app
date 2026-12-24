@@ -37,7 +37,7 @@ app/                    the window (React)
   components/<name>/    one folder each: <Name>.jsx, <Name>.css, <Name>.test.jsx
   hooks/                state and behaviour the components share
   services/             calls to the Claude Code session, and sounds
-  public/artifacts/     design files, copied into the build as they are
+  public/artifacts/     files the window loads as they are
 electron/               the desktop side: main process and preload script
 shared/                 gears and message types used by both sides
 plugin/                 what runs inside Claude Code

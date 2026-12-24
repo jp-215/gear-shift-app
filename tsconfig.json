@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["app", "electron", "shared", "*.config.ts", "vitest.setup.ts"]
+  "include": ["app", "electron", "shared", "*.config.ts"]
 }

@@ -1,5 +1,5 @@
 # Artifacts
 
-Design files and other finished pieces that belong with the app. Everything here is copied into the build as it is and served at `./artifacts/`.
+Pictures and other finished files the window loads as they are, from `./artifacts/`.
 
-- `design/`: the source of the Gear Shift design with the Remix gear. Its pages open in the [design canvas](https://claude.ai/artifact/JQq35uC2MqAcjqTAzQ2dMJ), not on their own.
+The design they come from is in the [design canvas](https://claude.ai/artifact/JQq35uC2MqAcjqTAzQ2dMJ).

@@ -3,5 +3,6 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
-  test: { environment: 'jsdom', setupFiles: './vitest.setup.ts' },
+  // `globals` lets Testing Library clear the page after each test.
+  test: { environment: 'jsdom', globals: true },
 })
