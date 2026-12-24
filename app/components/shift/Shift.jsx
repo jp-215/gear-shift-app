@@ -9,7 +9,7 @@ import './Shift.css'
 
 // The slots seen in perspective: wider apart towards the front of the plate.
 const SLOT_PATH =
-  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 362L279 362L305 440L282 440ZM99 362L281 362L283 378L97 378Z'
+  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 362L279 362L305 440L282 440Z'
 /** @type {[number, number, number][]} */
 const SCREWS = [
   [94, 254, 5],
@@ -19,7 +19,8 @@ const SCREWS = [
 ]
 /** @type {Record<Gear, { x: number, y: number }>} */
 const LEGENDS = {
-  '1': { x: 111, y: 272 },
+  // Beside its slot too, like 3rd.
+  '1': { x: 146, y: 272 },
   '2': { x: 83, y: 470 },
   // Beside its slot, where the lever in 4th does not cover it.
   '3': { x: 216, y: 272 },

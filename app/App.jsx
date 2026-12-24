@@ -33,10 +33,30 @@ export function App() {
     />
   )
 
+  const status = (
+    <Status
+      state={state}
+      attached={attached}
+      hasEnded={hasEnded}
+      isMuted={isMuted}
+      onToggleMute={toggleMute}
+      onClose={() => window.close()}
+    />
+  )
+  const chooser = {
+    sessions,
+    attached,
+    hasEnded,
+    isShifting: state.pending !== undefined,
+    onAttach: (/** @type {string} */ id) => void session.attach(id),
+  }
+
   if (!isFull) {
     return (
       <main className="compact">
         {gate}
+        <Session {...chooser} isCompact />
+        {status}
         <button type="button" className="expand solid" onClick={() => setSimulating(true)}>
           Show full screen
         </button>
@@ -54,21 +74,8 @@ export function App() {
         <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
       )}
       {gate}
-      <Status
-        state={state}
-        attached={attached}
-        hasEnded={hasEnded}
-        isMuted={isMuted}
-        onToggleMute={toggleMute}
-        onClose={() => window.close()}
-      />
-      <Session
-        sessions={sessions}
-        attached={attached}
-        hasEnded={hasEnded}
-        isShifting={state.pending !== undefined}
-        onAttach={id => void session.attach(id)}
-      />
+      {status}
+      <Session {...chooser} />
     </Cockpit>
   )
 }
