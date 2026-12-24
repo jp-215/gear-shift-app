@@ -45,7 +45,7 @@ export function Cockpit({ gear, children }) {
 
         {/* The Remix chat takes the map's place. */}
         {gear !== 'M' && (
-          <g className="map" transform="translate(290 116)">
+          <g className="map" transform="translate(554 16)">
             <rect width="190" height="106" rx="12" />
             <text x="14" y="21">
               Monza (approx.)
@@ -61,10 +61,10 @@ export function Cockpit({ gear, children }) {
         <rect y="282" width="760" height="3" fill="#2b2f34" />
         <g className="lights">
           {Array.from({ length: LIGHTS }, (_, i) => (
-            <circle key={i} className={i < litBy(gear) ? 'lit' : undefined} cx={131 + i * 22} cy="303" r="6" />
+            <circle key={i} className={i < litBy(gear) ? 'lit' : undefined} cx={131 + i * 22} cy="296" r="6" />
           ))}
         </g>
-        <g className="wheel" transform="translate(230 422)">
+        <g className="wheel" transform="translate(230 392) scale(.84)">
           <path className="spokes" d="M-80 0H80M0 0V80" />
           <circle className="rim" r="90" />
           <circle className="rim-edge" r="102" />

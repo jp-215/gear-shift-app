@@ -9,15 +9,21 @@ const MAX_BRIEF = 20_000
 // Long enough to see the engine stop.
 const FAREWELL_MS = 1200
 
-// The bottom right corner of the right-hand display.
+// Centred down the right-hand display, where the window starts.
 function dockedBounds() {
   const areas = screen.getAllDisplays().map(display => display.workArea)
   const area = areas.reduce((a, b) => (b.x + b.width > a.x + a.width ? b : a))
   return {
     x: area.x + area.width - FRAME.width - MARGIN,
-    y: area.y + area.height - FRAME.height - MARGIN,
+    y: area.y + Math.round((area.height - FRAME.height) / 2),
     ...FRAME,
   }
+}
+
+function isOnScreen(at: { x: number; y: number; width: number; height: number }) {
+  return screen
+    .getAllDisplays()
+    .some(({ workArea: a }) => at.x < a.x + a.width && at.x + at.width > a.x && at.y < a.y + a.height && at.y + at.height > a.y)
 }
 
 function openShifter() {
@@ -42,7 +48,10 @@ function openShifter() {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
 
-  const dock = () => window.setBounds(dockedBounds())
+  // Moves it back only when a display change has left it off every screen.
+  const dock = () => {
+    if (!isOnScreen(window.getBounds())) window.setBounds(dockedBounds())
+  }
   screen.on('display-added', dock)
   screen.on('display-removed', dock)
   screen.on('display-metrics-changed', dock)

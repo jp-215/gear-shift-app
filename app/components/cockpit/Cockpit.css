@@ -4,6 +4,17 @@
   overflow: hidden;
   background: #0c0d0f;
   border-radius: 28px;
+  -webkit-app-region: drag;
+}
+
+/* Everything you press or type in stays clickable: the window drags only by its background. */
+.cockpit button,
+.cockpit select,
+.cockpit textarea,
+.cockpit .knob,
+.cockpit .picks,
+.cockpit .remix {
+  -webkit-app-region: no-drag;
 }
 
 .scene {
