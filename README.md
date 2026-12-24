@@ -10,6 +10,17 @@ A race-car cockpit in the bottom right corner of your screen, with a gear stick 
 | 4 | Fable 5.2 |
 | Remix (M) | The same model, plus a sub team: type a brief in the chat beside the stick |
 
+## Screens
+
+<p align="center">
+  <img src="app/public/screenshots/gear-shift.png" alt="The gear shift with its session dropdown and status line" width="276">
+  <img src="app/public/screenshots/remix-chat.png" alt="Remix chat beside the gear shift, with the planner, builder and reviewer" width="332">
+</p>
+<p align="center">
+  <img src="app/public/screenshots/remix-conversation.png" alt="Remix conversation with Claude's replies" width="380">
+  <img src="app/public/screenshots/simulation.png" alt="The full cockpit with the race simulation, the track map and the gear shift" width="380">
+</p>
+
 ## Run it
 
 ```sh
