@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
+import type { View } from '../../shared/frame'
 import { frame } from '../services/frame'
 
 /**
- * Sizes the window to the simulation or the gear shift, and lets clicks through where nothing is drawn.
- *
- * @param isFull whether the whole simulation is showing
+ * Sizes the window to what is showing, and lets clicks through where nothing is drawn.
  */
-export function useFrame(isFull: boolean) {
-  useEffect(() => frame.setFull(isFull), [isFull])
+export function useFrame(view: View) {
+  useEffect(() => frame.setView(view), [view])
 
   useEffect(() => {
     let wasSolid: boolean | undefined

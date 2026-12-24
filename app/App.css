@@ -33,6 +33,23 @@ button:focus-visible {
   -webkit-app-region: no-drag;
 }
 
+/* Held to the right, so the gear shift stays put when the window widens for the Remix chat. */
+.dock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 276px;
+  height: 100%;
+}
+
+.compact .remix {
+  left: 6px;
+  top: 8px;
+  width: 376px;
+  height: 514px;
+  -webkit-app-region: no-drag;
+}
+
 /* Under the gate: which session, then what is going on. */
 .compact .picker {
   position: absolute;

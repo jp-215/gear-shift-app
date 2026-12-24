@@ -15,11 +15,13 @@ export function App() {
   const { isMuted, toggleMute, play } = useMute()
   const { state, slot, at, isHeld, shift, grab, drag, release } = useShifter(attached, play)
   const isRemixing = attached !== undefined && state.isRemix === true
-  // The simulation is optional; the Remix chat needs it on screen.
+  // The simulation is optional, and Remix does not turn it on: its chat shows either way.
   const [isSimulating, setSimulating] = useState(false)
-  const isFull = isSimulating || isRemixing
-  useFrame(isFull)
+  useFrame(isSimulating ? 'full' : isRemixing ? 'remix' : 'gate')
 
+  const chat = isRemixing && (
+    <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
+  )
   const gate = (
     <Shift
       at={at}
@@ -51,28 +53,25 @@ export function App() {
     onAttach: (/** @type {string} */ id) => void session.attach(id),
   }
 
-  if (!isFull) {
+  if (!isSimulating) {
     return (
       <main className="compact">
-        {gate}
-        <Session {...chooser} isCompact />
-        {status}
-        <button type="button" className="expand solid" onClick={() => setSimulating(true)}>
-          Show full screen
-        </button>
+        {chat}
+        <div className="dock">
+          {gate}
+          <Session {...chooser} isCompact />
+          {status}
+          <button type="button" className="expand solid" onClick={() => setSimulating(true)}>
+            Show full screen
+          </button>
+        </div>
       </main>
     )
   }
 
   return (
-    <Cockpit
-      gear={slot}
-      model={state.engaged}
-      onHide={isRemixing ? undefined : () => setSimulating(false)}
-    >
-      {isRemixing && (
-        <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
-      )}
+    <Cockpit gear={slot} model={state.engaged} onHide={() => setSimulating(false)}>
+      {chat}
       {gate}
       {status}
       <Session {...chooser} />

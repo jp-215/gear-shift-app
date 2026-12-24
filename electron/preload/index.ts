@@ -18,7 +18,7 @@ contextBridge.exposeInMainWorld('gearShift', api)
 
 const frame: FrameApi = {
   setSolid: isSolid => ipcRenderer.send('frame:solid', isSolid),
-  setFull: isFull => ipcRenderer.send('frame:full', isFull),
+  setView: view => ipcRenderer.send('frame:view', view),
 }
 
 contextBridge.exposeInMainWorld('gearFrame', frame)

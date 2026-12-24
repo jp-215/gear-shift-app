@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
-import { COMPACT, FRAME } from '../../shared/frame'
+import { SIZES } from '../../shared/frame'
 import { FORWARD } from '../../shared/gears'
 import { openLink } from './link'
 
@@ -27,7 +27,7 @@ function isOnScreen(at: { x: number; y: number; width: number; height: number })
 }
 
 function openShifter() {
-  let size = COMPACT
+  let size = SIZES.gate
   const window = new BrowserWindow({
     ...dockedBounds(size),
     title: 'Gear Shift',
@@ -56,9 +56,9 @@ function openShifter() {
   screen.on('display-added', dock)
   screen.on('display-removed', dock)
   screen.on('display-metrics-changed', dock)
-  // Grows to the simulation, or shrinks to the gear shift, keeping its centre.
-  window.webContents.ipc.on('frame:full', (_, isFull) => {
-    size = isFull === true ? FRAME : COMPACT
+  // Resizes for what is showing. The right edge stays put, so the gear shift does not jump.
+  window.webContents.ipc.on('frame:view', (_, view) => {
+    size = view === 'full' ? SIZES.full : view === 'remix' ? SIZES.remix : SIZES.gate
     const at = window.getBounds()
     window.setBounds({
       x: at.x + at.width - size.width,
