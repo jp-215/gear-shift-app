@@ -1,0 +1,11 @@
+{
+  "name": "gear-shift-local",
+  "owner": { "name": "Gear Shift" },
+  "plugins": [
+    {
+      "name": "gear-shift",
+      "source": "./plugin",
+      "description": "Lets the Gear Shift desktop app change this session's model."
+    }
+  ]
+}
