@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { type Gear, gearOf, modelName } from '../../shared/gears'
 import type { SessionView } from '../../shared/link'
-import { friction, gearAt, type Point, pull, REST, restOf, SLOTS } from '../components/shift/slots'
+import { detent, gearAt, type Point, pull, REST, restOf, SLOTS } from '../components/shift/slots'
 import { session } from '../services/session'
 import { sounds } from '../services/sounds'
 import { shifter, slotOf } from './shifter'
@@ -82,7 +82,7 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
     place(here.current)
     return true
   }
-  const drag = (to: Point) => place(pull(here.current, friction(here.current, to)))
+  const drag = (to: Point) => place(detent(pull(here.current, to)))
   const release = () => {
     setHeld(false)
     const gear = gearAt(here.current)
