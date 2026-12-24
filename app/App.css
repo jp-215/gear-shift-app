@@ -17,3 +17,44 @@ button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+/* The gear shift on its own: the window is only as big as the gate and its button. */
+.compact {
+  position: fixed;
+  inset: 0;
+  -webkit-app-region: drag;
+}
+
+/* The knob and the gears take presses, so they stay clickable and draggable by the stick. */
+.compact .knob,
+.compact .picks {
+  -webkit-app-region: no-drag;
+}
+
+.compact .shift {
+  left: 8px;
+  top: 8px;
+  right: auto;
+  bottom: auto;
+  transform-origin: left top;
+}
+
+.expand {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 40px;
+  padding: 0 12px;
+  font: 700 13px 'Titillium Web', system-ui, sans-serif;
+  color: #f2f2f2;
+  background: linear-gradient(#2b2f34, #111315);
+  border: 1px solid #3a4046;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.expand:hover {
+  border-color: #e10600;
+}

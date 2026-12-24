@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Cockpit } from './components/cockpit/Cockpit'
 import { Remix } from './components/remix/Remix'
 import { Session } from './components/session/Session'
@@ -14,23 +15,45 @@ export function App() {
   const { isMuted, toggleMute, play } = useMute()
   const { state, slot, at, isHeld, shift, grab, drag, release } = useShifter(attached, play)
   const isRemixing = attached !== undefined && state.isRemix === true
-  useFrame()
+  // The simulation is optional; the Remix chat needs it on screen.
+  const [isSimulating, setSimulating] = useState(false)
+  const isFull = isSimulating || isRemixing
+  useFrame(isFull)
+
+  const gate = (
+    <Shift
+      at={at}
+      engaged={slot}
+      isDisabled={!attached}
+      isHeld={isHeld}
+      onGrab={grab}
+      onDrag={drag}
+      onRelease={release}
+      onPick={gear => void shift(gear)}
+    />
+  )
+
+  if (!isFull) {
+    return (
+      <main className="compact">
+        {gate}
+        <button type="button" className="expand solid" onClick={() => setSimulating(true)}>
+          Show full screen
+        </button>
+      </main>
+    )
+  }
 
   return (
-    <Cockpit gear={slot}>
+    <Cockpit
+      gear={slot}
+      model={state.engaged}
+      onHide={isRemixing ? undefined : () => setSimulating(false)}
+    >
       {isRemixing && (
         <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
       )}
-      <Shift
-        at={at}
-        engaged={slot}
-        isDisabled={!attached}
-        isHeld={isHeld}
-        onGrab={grab}
-        onDrag={drag}
-        onRelease={release}
-        onPick={gear => void shift(gear)}
-      />
+      {gate}
       <Status
         state={state}
         attached={attached}
