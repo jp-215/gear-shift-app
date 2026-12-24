@@ -1,13 +1,16 @@
 .status {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 502px;
-  height: 54px;
+  left: 16px;
+  top: 16px;
+  width: 400px;
+  height: 64px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   color: #f4f5f6;
   text-align: center;
+  background: #07080bd9;
+  border-radius: 12px;
 }
 
 .status div {

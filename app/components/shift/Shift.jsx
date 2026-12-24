@@ -29,6 +29,8 @@ const LEGENDS = {
 const KNOB = 52
 // What a full throw of the stick is, in pixels of pointer travel.
 const THROW = { x: 110, y: 62 }
+// How large the gate is drawn in the cockpit.
+const SCALE = 0.68
 
 /** @param {Gear} gear */
 const nameOf = gear => (gear === 'M' ? 'Remix' : MODELS[gear].name)
@@ -64,8 +66,8 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
     if (!grip.current) return
     const { x, y, from } = grip.current
     onDrag({
-      x: from.x + (event.clientX - x) / THROW.x,
-      y: from.y + (event.clientY - y) / THROW.y,
+      x: from.x + (event.clientX - x) / (THROW.x * SCALE),
+      y: from.y + (event.clientY - y) / (THROW.y * SCALE),
     })
   }
   const release = () => {
@@ -79,7 +81,7 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
   const lever = `M${knob.x - 6} ${knob.y + 40}H${knob.x + 6}L${foot.x + 8} ${foot.y}Q${foot.x} ${foot.y + 7} ${foot.x - 8} ${foot.y}Z`
 
   return (
-    <div className="shift">
+    <div className="shift" style={{ transform: `scale(${SCALE})` }}>
       <svg viewBox="0 0 380 580" aria-hidden="true">
         <defs>
           <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse">

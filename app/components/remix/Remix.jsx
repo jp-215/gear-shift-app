@@ -58,7 +58,7 @@ export function Remix({ remix, isAsking, onSend }) {
         <img src="./artifacts/claude.svg" alt="Claude" />
       </div>
       <div className="chat solid">
-        <h1>Remix with a sub team</h1>
+        {!remix && <h1>Remix with a sub team</h1>}
         <div className="talk" aria-live="polite">
           {remix ? (
             <>
@@ -69,8 +69,7 @@ export function Remix({ remix, isAsking, onSend }) {
                   <li key={id} className={status}>
                     <img src="./artifacts/claude.svg" alt="" />
                     <span>
-                      <strong>{role}</strong>
-                      {task}
+                      <strong>{role}</strong> {task}
                     </span>
                     <em>{PROGRESS[status]}</em>
                   </li>

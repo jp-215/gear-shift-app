@@ -1,3 +1,4 @@
+import { Cockpit } from './components/cockpit/Cockpit'
 import { Remix } from './components/remix/Remix'
 import { Session } from './components/session/Session'
 import { Shift } from './components/shift/Shift'
@@ -13,10 +14,10 @@ export function App() {
   const { isMuted, toggleMute, play } = useMute()
   const { state, slot, at, isHeld, shift, grab, drag, release } = useShifter(attached, play)
   const isRemixing = attached !== undefined && state.isRemix === true
-  useFrame(isRemixing)
+  useFrame()
 
   return (
-    <main className="console">
+    <Cockpit gear={slot}>
       {isRemixing && (
         <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
       )}
@@ -45,6 +46,6 @@ export function App() {
         isShifting={state.pending !== undefined}
         onAttach={id => void session.attach(id)}
       />
-    </main>
+    </Cockpit>
   )
 }

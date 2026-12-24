@@ -18,7 +18,7 @@ export function Session({ sessions, attached, hasEnded, isShifting, onAttach }) 
   if (!attached) {
     return (
       <div className="session solid">
-        Session already open? Type <code>/reload-plugins</code> in it
+        Already open? Type <code>/reload-plugins</code> there
         <small>
           First time: run <code>npm run connect</code> in this project
         </small>

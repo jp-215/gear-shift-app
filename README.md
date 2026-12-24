@@ -1,6 +1,6 @@
 # Gear Shift
 
-A gear stick on the right edge of your screen that changes the model of an open Claude Code session.
+A race-car cockpit in the bottom right corner of your screen, with a gear stick that changes the model of an open Claude Code session.
 
 | Gear | Model |
 | --- | --- |

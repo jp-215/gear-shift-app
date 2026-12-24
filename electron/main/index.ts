@@ -1,32 +1,28 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
+import { FRAME } from '../../shared/frame'
 import { FORWARD } from '../../shared/gears'
 import { openLink } from './link'
 
-const WIDTH = 380
-// Room for the Remix chat to the left of the shifter.
-const WIDE = 804
-const HEIGHT = 640
+const MARGIN = 12
 const MAX_BRIEF = 20_000
 // Long enough to see the engine stop.
 const FAREWELL_MS = 1200
 
-// The right edge of the right-hand display, centred top to bottom.
-function dockedBounds(width: number) {
+// The bottom right corner of the right-hand display.
+function dockedBounds() {
   const areas = screen.getAllDisplays().map(display => display.workArea)
   const area = areas.reduce((a, b) => (b.x + b.width > a.x + a.width ? b : a))
   return {
-    x: area.x + area.width - width,
-    y: area.y + Math.max(0, Math.round((area.height - HEIGHT) / 2)),
-    width,
-    height: HEIGHT,
+    x: area.x + area.width - FRAME.width - MARGIN,
+    y: area.y + area.height - FRAME.height - MARGIN,
+    ...FRAME,
   }
 }
 
 function openShifter() {
-  let width = WIDTH
   const window = new BrowserWindow({
-    ...dockedBounds(width),
+    ...dockedBounds(),
     title: 'Gear Shift',
     frame: false,
     transparent: true,
@@ -46,14 +42,10 @@ function openShifter() {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
 
-  const dock = () => window.setBounds(dockedBounds(width))
+  const dock = () => window.setBounds(dockedBounds())
   screen.on('display-added', dock)
   screen.on('display-removed', dock)
   screen.on('display-metrics-changed', dock)
-  window.webContents.ipc.on('frame:wide', (_, isWide) => {
-    width = isWide === true ? WIDE : WIDTH
-    dock()
-  })
   // Clicks on the see-through parts belong to whatever is behind them.
   window.webContents.ipc.on('frame:solid', (_, isSolid) => {
     window.setIgnoreMouseEvents(isSolid !== true, { forward: true })
