@@ -1,7 +1,7 @@
 /** The window's size for what is showing: the gear shift, with the Remix chat beside it, or the simulation. */
 export const SIZES = {
-  gate: { width: 276, height: 530 },
-  remix: { width: 664, height: 530 },
+  gate: { width: 276, height: 640 },
+  remix: { width: 664, height: 640 },
   full: { width: 760, height: 536 },
 }
 

@@ -6,15 +6,30 @@ export type TeamMember = {
   role: string
   task: string
   status: 'working' | 'done' | 'failed'
+  /** What the member handed back. */
+  report?: string
 }
 
-/** One brief given to the sub team. The answer itself is in the terminal. */
+/** One brief given to the sub team, and what Claude said about it. */
 export type Remix = {
   id: string
   brief: string
   status: 'working' | 'done' | 'stopped' | 'failed'
   team: TeamMember[]
+  /** Missing from a plugin older than the app. */
+  replies?: string[]
   problem?: string
+}
+
+/** Running token totals for one model in one session. */
+export type ModelTokens = {
+  /** The API's model id, e.g. `claude-opus-5-6`. */
+  model: string
+  /** Every prompt token: uncached + cache reads + cache writes. */
+  input: number
+  output: number
+  /** input + output. */
+  total: number
 }
 
 /** A Claude Code session with the plugin in it, as the window sees it. */
@@ -26,6 +41,10 @@ export type SessionView = {
   status: 'idle' | 'busy' | 'waiting'
   /** The latest one; kept until the next. */
   remix?: Remix
+  /** Earlier briefs, oldest first. */
+  past?: Remix[]
+  /** Per model, in the order first used. Missing from a plugin older than the app. */
+  usage?: ModelTokens[]
 }
 
 export type LinkView = {

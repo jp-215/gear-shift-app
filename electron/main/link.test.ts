@@ -91,6 +91,64 @@ test('a model changed in the terminal reaches the window', async () => {
   expect(seen.at(-1)?.attached?.model).toBe('claude-fable-5-2')
 })
 
+test('token totals sent with the state reach the window', async () => {
+  const session = await enter('a', 'claude-opus-5-6')
+  await attachedTo('a')
+  expect(link.view().attached?.usage).toBeUndefined()
+  await session.report({ usage: [] })
+  expect(link.view().attached?.usage).toEqual([])
+
+  const opus = { model: 'claude-opus-5-6', input: 1200, output: 300, total: 1500 }
+  await session.report({ usage: [opus] })
+  expect(link.view().attached?.usage).toEqual([opus])
+  expect(seen.at(-1)?.attached?.usage).toEqual([opus])
+  expect(seen.at(-1)?.sessions[0]?.usage).toEqual([opus])
+})
+
+test('a later report replaces the token totals', async () => {
+  const session = await enter('a', 'claude-opus-5-6')
+  await attachedTo('a')
+  await session.report({ usage: [{ model: 'claude-opus-5-6', input: 100, output: 20, total: 120 }] })
+  const later = [
+    { model: 'claude-opus-5-6', input: 250, output: 60, total: 310 },
+    { model: 'claude-haiku-5-5', input: 40, output: 5, total: 45 },
+  ]
+  await session.report({ usage: later })
+  expect(link.view().attached?.usage).toEqual(later)
+  expect(seen.at(-1)?.attached?.usage).toEqual(later)
+})
+
+test('a report without token totals keeps the ones it had', async () => {
+  const session = await enter('a', 'claude-opus-5-6')
+  await attachedTo('a')
+  await session.report({ usage: 'nonsense' })
+  expect(link.view().attached?.usage).toBeUndefined()
+
+  const opus = { model: 'claude-opus-5-6', input: 100, output: 20, total: 120 }
+  await session.report({ usage: [opus] })
+  await session.report()
+  expect(link.view().attached?.usage).toEqual([opus])
+  await session.report({ usage: 'nonsense' })
+  expect(seen.at(-1)?.attached?.usage).toEqual([opus])
+})
+
+test('token totals that are not numbers are made safe to show', async () => {
+  const session = await enter('a', 'claude-opus-5-6')
+  await attachedTo('a')
+  await session.report({
+    usage: [
+      { model: 'claude-opus-5-6', input: '70', output: 30, total: 999 },
+      { model: 7, input: 'many', output: null },
+      'nonsense',
+      null,
+    ],
+  })
+  expect(link.view().attached?.usage).toEqual([
+    { model: 'claude-opus-5-6', input: 70, output: 30, total: 100 },
+    { model: '7', input: 0, output: 0, total: 0 },
+  ])
+})
+
 test('leaving the session ends the app and settles a waiting shift', async () => {
   await enter('a', 'claude-opus-5-6')
   await attachedTo('a')
@@ -143,10 +201,11 @@ test('a brief reaches the session once, and its team shows in the view', async (
   const { id } = session.lines[1]!
   expect(session.lines[1]).toEqual({ type: 'remix', id, brief: 'three taglines' })
 
-  const remix = { id, brief: 'three taglines', status: 'done', team: [] }
+  const remix = { id, brief: 'three taglines', status: 'done', team: [], replies: ['Here they are'] }
   await post('/remix', { linkId: 'a', remix: { ...remix, id: 'older' } })
   expect(link.view().attached?.remix?.status).toBe('working')
   await post('/remix', { linkId: 'a', remix })
   expect(link.view().attached?.remix).toEqual(remix)
   expect(link.remix('another')).toMatchObject({ isDone: true })
+  expect(link.view().attached?.past).toEqual([remix])
 })

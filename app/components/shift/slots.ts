@@ -24,6 +24,17 @@ export const REST: Point = { x: 0, y: NEUTRAL }
 export const restOf = (gear: Gear | undefined) => (gear ? SLOTS[gear] : REST)
 
 const NEUTRAL_BAND = 0.2
+// How close the stick must come to a gear, or to neutral, before it catches there.
+export const DETENT = 0.2
+
+/** The stick catches a gear or neutral when it is near one, and otherwise follows the pointer exactly. */
+export function detent(target: Point): Point {
+  const near = [REST, ...GEARS.map(gear => SLOTS[gear])].find(
+    place => Math.hypot(place.x - target.x, place.y - target.y) <= DETENT,
+  )
+  return near ?? target
+}
+
 const ENGAGE_AT = 0.6
 
 const clamp = (n: number) => Math.min(1, Math.max(-1, n))

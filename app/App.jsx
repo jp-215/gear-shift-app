@@ -4,6 +4,7 @@ import { Remix } from './components/remix/Remix'
 import { Session } from './components/session/Session'
 import { Shift } from './components/shift/Shift'
 import { Status } from './components/status/Status'
+import { Usage } from './components/usage/Usage'
 import { useFrame } from './hooks/useFrame'
 import { useMute } from './hooks/useMute'
 import { useSession } from './hooks/useSession'
@@ -20,7 +21,7 @@ export function App() {
   useFrame(isSimulating ? 'full' : isRemixing ? 'remix' : 'gate')
 
   const chat = isRemixing && (
-    <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
+    <Remix remix={attached.remix} past={attached.past} isAsking={attached.status === 'waiting'} onSend={session.remix} />
   )
   const gate = (
     <Shift
@@ -61,6 +62,7 @@ export function App() {
           {gate}
           <Session {...chooser} isCompact />
           {status}
+          <Usage usage={attached?.usage} />
           <button type="button" className="expand solid" onClick={() => setSimulating(true)}>
             Show full screen
           </button>
