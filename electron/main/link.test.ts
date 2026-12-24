@@ -133,3 +133,20 @@ test('nonsense is refused', async () => {
   expect(await post('/elsewhere', {})).toBe(404)
   expect(await link.shift('1', false)).toMatchObject({ isDone: false })
 })
+
+test('a brief reaches the session once, and its team shows in the view', async () => {
+  const session = await enter('a', 'claude-opus-5-6')
+  await attachedTo('a')
+  expect(link.remix('three taglines')).toMatchObject({ isDone: true })
+  expect(link.remix('another')).toMatchObject({ isDone: false })
+  await vi.waitFor(() => expect(session.lines).toHaveLength(2))
+  const { id } = session.lines[1]!
+  expect(session.lines[1]).toEqual({ type: 'remix', id, brief: 'three taglines' })
+
+  const remix = { id, brief: 'three taglines', status: 'done', team: [] }
+  await post('/remix', { linkId: 'a', remix: { ...remix, id: 'older' } })
+  expect(link.view().attached?.remix?.status).toBe('working')
+  await post('/remix', { linkId: 'a', remix })
+  expect(link.view().attached?.remix).toEqual(remix)
+  expect(link.remix('another')).toMatchObject({ isDone: true })
+})

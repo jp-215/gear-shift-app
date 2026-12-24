@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, rmSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { basename, dirname } from 'node:path'
 import type { ForwardGear } from '../../shared/gears'
-import type { LinkView, SessionView, ShiftResult } from '../../shared/link'
+import type { LinkView, Remix, SessionView, ShiftResult } from '../../shared/link'
 
 type Session = SessionView & {
   lastActive: number
@@ -33,7 +33,13 @@ export function openLink(options: Options) {
   let gathering: NodeJS.Timeout | undefined
   let hasEnded = false
 
-  const show = ({ id, folder, model, status }: Session): SessionView => ({ id, folder, model, status })
+  const show = ({ id, folder, model, status, remix }: Session): SessionView => ({
+    id,
+    folder,
+    model,
+    status,
+    remix,
+  })
   const view = (): LinkView => {
     const attached = attachedId ? sessions.get(attachedId) : undefined
     return {
@@ -99,6 +105,14 @@ export function openLink(options: Options) {
       shifts.delete(String(body.id))
       return shift?.settle({ isDone: body.isDone === true, message: String(body.message ?? '') })
     }
+    if (path === '/remix') {
+      const session = sessions.get(id)
+      const remix = body.remix as Remix
+      // A report on an earlier brief is too late to matter.
+      if (!session?.remix || session.remix.id !== remix.id) return
+      session.remix = remix
+      return changed()
+    }
     const isNew = !sessions.has(id)
     const session: Session = sessions.get(id) ?? { id, folder: '', model: '', status: 'idle', lastActive: 0 }
     session.folder = basename(String(body.cwd))
@@ -116,7 +130,7 @@ export function openLink(options: Options) {
     if (request.method === 'GET' && url.pathname === '/events') {
       return listen(url.searchParams.get('link') ?? '', response)
     }
-    const isKnown = ['/state', '/shifted', '/bye'].includes(url.pathname)
+    const isKnown = ['/state', '/shifted', '/remix', '/bye'].includes(url.pathname)
     if (request.method !== 'POST' || !isKnown) return void response.writeHead(404).end()
     let text = ''
     for await (const chunk of request) {
@@ -159,6 +173,18 @@ export function openLink(options: Options) {
         shifts.set(id, { sessionId, settle })
         stream.write(`${JSON.stringify({ type: 'shift', id, gear, isReverse })}\n`)
       })
+    },
+    remix(brief: string): ShiftResult {
+      const session = attachedId ? sessions.get(attachedId) : undefined
+      if (!session?.stream) return { isDone: false, message: 'Not connected to Claude' }
+      if (session.remix?.status === 'working') {
+        return { isDone: false, message: 'The team is still on the last brief' }
+      }
+      const id = randomUUID()
+      session.remix = { id, brief, status: 'working', team: [] }
+      session.stream.write(`${JSON.stringify({ type: 'remix', id, brief })}\n`)
+      changed()
+      return { isDone: true, message: '' }
     },
     close() {
       clearTimeout(gathering)

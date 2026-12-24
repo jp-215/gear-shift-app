@@ -1,30 +1,48 @@
 import { useRef } from 'react'
 import { MODELS, modelName } from '../../../shared/gears'
-import { BOTTOM, COLUMNS, GEARS, NEUTRAL, SLOTS, TOP } from './slots'
+import { GEARS, SLOTS } from './slots'
 import './Shift.css'
 
 /** @import { PointerEvent } from 'react' */
-/** @import { ForwardGear, Gear } from '../../../shared/gears' */
+/** @import { Gear } from '../../../shared/gears' */
 /** @import { Point } from './slots' */
 
-const [left, middle, right] = COLUMNS
-const SLOT_PATH = `M${left} ${TOP}V${BOTTOM}M${middle} ${TOP}V${BOTTOM}M${left} ${NEUTRAL}H${right}V${BOTTOM}`
-/** @type {[number, number][]} */
+// The slots seen in perspective: wider apart towards the front of the plate.
+const SLOT_PATH =
+  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 300L279 300L305 440L282 440ZM99 362L281 362L283 378L97 378Z'
+/** @type {[number, number, number][]} */
 const SCREWS = [
-  [20, 20],
-  [268, 20],
-  [20, 296],
-  [268, 296],
+  [94, 254, 5],
+  [286, 254, 5],
+  [30, 483, 7],
+  [350, 483, 7],
 ]
-// The knob stands above the plate, so it is drawn a little up from its slot.
-const LIFT = 20
+/** @type {Record<Gear, { x: number, y: number }>} */
+const LEGENDS = {
+  '1': { x: 111, y: 272 },
+  '2': { x: 83, y: 470 },
+  // Beside its slot, where the lever in 4th does not cover it.
+  '3': { x: 216, y: 272 },
+  '4': { x: 190, y: 470 },
+  M: { x: 269, y: 272 },
+  R: { x: 297, y: 470 },
+}
+const KNOB = 52
+// What a full throw of the stick is, in pixels of pointer travel.
+const THROW = { x: 110, y: 62 }
+
+/** @param {Gear} gear */
+const nameOf = gear => (gear === 'M' ? 'Remix' : gear === 'R' ? 'Reverse' : MODELS[gear].name)
+/** @param {Gear} gear */
+const labelOf = gear =>
+  gear === 'M' || gear === 'R' ? nameOf(gear) : `Gear ${gear}, ${modelName(gear)}`
 
 /**
- * The gate and its stick.
+ * The gate and its lever.
  *
  * @param {{
  *   at: Point
- *   engaged?: ForwardGear
+ *   engaged?: Gear
  *   isDisabled: boolean
  *   isHeld: boolean
  *   onGrab: () => boolean
@@ -34,27 +52,22 @@ const LIFT = 20
  * }} props
  */
 export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelease, onPick }) {
-  const plate = useRef(/** @type {SVGSVGElement | null} */ (null))
-  const grip = useRef(/** @type {Point | undefined} */ (undefined))
+  const grip = useRef(/** @type {(Point & { from: Point }) | undefined} */ (undefined))
 
   /** @param {PointerEvent} event */
-  const pointer = event => {
-    const box = /** @type {SVGSVGElement} */ (plate.current).getBoundingClientRect()
-    const scale = 288 / box.width
-    return { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale }
-  }
-  /** @param {PointerEvent<SVGGElement>} event */
   const grab = event => {
     if (event.button !== 0 || !onGrab()) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    const p = pointer(event)
-    grip.current = { x: p.x - at.x, y: p.y - at.y }
+    grip.current = { x: event.clientX, y: event.clientY, from: at }
   }
   /** @param {PointerEvent} event */
   const drag = event => {
     if (!grip.current) return
-    const p = pointer(event)
-    onDrag({ x: p.x - grip.current.x, y: p.y - grip.current.y })
+    const { x, y, from } = grip.current
+    onDrag({
+      x: from.x + (event.clientX - x) / THROW.x,
+      y: from.y + (event.clientY - y) / THROW.y,
+    })
   }
   const release = () => {
     if (!grip.current) return
@@ -62,87 +75,126 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
     onRelease()
   }
 
-  const knob = { x: at.x + (at.x - middle) * 0.05, y: at.y - LIFT }
+  const foot = { x: 190 + 92 * at.x * (1 + 0.13 * at.y), y: 370 + 70 * at.y }
+  const knob = { x: 190 + 110 * at.x, y: 105 + 42 * at.y }
+  const lever = `M${knob.x - 6} ${knob.y + 40}H${knob.x + 6}L${foot.x + 8} ${foot.y}Q${foot.x} ${foot.y + 7} ${foot.x - 8} ${foot.y}Z`
+
   return (
-    <div className="gate">
-      <svg ref={plate} viewBox="0 0 288 316" aria-hidden="true">
+    <div className="shift">
+      <svg viewBox="0 0 380 580" aria-hidden="true">
         <defs>
-          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#dfe1de" />
-            <stop offset=".45" stopColor="#b9bdb9" />
-            <stop offset=".6" stopColor="#d3d6d2" />
-            <stop offset="1" stopColor="#9da29e" />
+          <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f4f5f6" />
+            <stop offset=".32" stopColor="#c3c8cc" />
+            <stop offset=".5" stopColor="#eceeef" />
+            <stop offset=".72" stopColor="#b4babe" />
+            <stop offset="1" stopColor="#dde0e2" />
           </linearGradient>
-          <linearGradient id="shaft">
-            <stop offset="0" stopColor="#5d6461" />
-            <stop offset=".4" stopColor="#f3f5f2" />
-            <stop offset="1" stopColor="#4b514e" />
+          <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4a5055" />
+            <stop offset=".18" stopColor="#24282b" />
+            <stop offset="1" stopColor="#121415" />
           </linearGradient>
-          <radialGradient id="walnut" cx=".36" cy=".28" r=".8">
-            <stop offset="0" stopColor="#c58450" />
-            <stop offset=".45" stopColor="#7d4320" />
-            <stop offset="1" stopColor="#32170a" />
+          <linearGradient id="chrome">
+            <stop offset="0" stopColor="#4d5358" />
+            <stop offset=".22" stopColor="#c9ced2" />
+            <stop offset=".38" stopColor="#ffffff" />
+            <stop offset=".56" stopColor="#8b9297" />
+            <stop offset=".74" stopColor="#2f3437" />
+            <stop offset="1" stopColor="#a5abb0" />
+          </linearGradient>
+          <radialGradient id="ball" cx=".36" cy=".26" r=".85">
+            <stop offset="0" stopColor="#6a7176" />
+            <stop offset=".22" stopColor="#2d3134" />
+            <stop offset=".62" stopColor="#0d0f10" />
+            <stop offset=".92" stopColor="#050606" />
+            <stop offset="1" stopColor="#3a4044" />
           </radialGradient>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+          <filter id="tight" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
         </defs>
-        <rect className="plate" x="4" y="4" width="280" height="308" rx="16" fill="url(#metal)" />
-        {SCREWS.map(([x, y]) => (
-          <g key={`${x},${y}`} className="screw">
-            <circle cx={x} cy={y} r="6" />
-            <path d={`M${x - 3.5} ${y - 2}l7 4`} />
-          </g>
-        ))}
-        <path className="slot-lip" d={SLOT_PATH} />
-        <path className="slot" d={SLOT_PATH} />
+        <ellipse className="shadow" cx="190" cy="556" rx="174" ry="13" filter="url(#soft)" />
+        <g className="solid">
+          <path
+            d="M10 482Q8 500 26 500H354Q372 500 370 482L372 536Q372 558 350 558H30Q8 558 8 536Z"
+            fill="url(#lip)"
+          />
+          <path
+            className="plate"
+            d="M96 241H284Q300 241 304 256L369 480Q374 500 354 500H26Q6 500 11 480L76 256Q80 241 96 241Z"
+            fill="url(#plate)"
+          />
+          {SCREWS.map(([x, y, r]) => (
+            <ellipse key={`${x},${y}`} className="screw" cx={x} cy={y} rx={r} ry={r * 0.72} />
+          ))}
+          <path className="slot-edge" d={SLOT_PATH} />
+          <path className="slot-wall" d={SLOT_PATH} />
+          <path className="slot" d={SLOT_PATH} />
+        </g>
         {GEARS.map(gear => {
-          const { x, y } = SLOTS[gear]
-          const top = y === TOP ? 28 : 268
+          const { x, y } = LEGENDS[gear]
           return (
-            <g key={gear} className={gear === 'R' ? 'legend reverse' : 'legend'}>
-              <text className="gear" x={x} y={top + 4}>
-                {gear}
-              </text>
-              <text className="name" x={x} y={top + 21}>
-                {gear === 'R' ? 'Reverse' : MODELS[gear].name}
+            <g key={gear} className={`legend legend-${gear}`}>
+              {gear === 'M' ? (
+                <image href="./artifacts/claude.svg" x={x - 10} y={y - 18} width="20" height="20" />
+              ) : (
+                <text className="number" x={x} y={y}>
+                  {gear}
+                </text>
+              )}
+              <text className="name" x={x} y={y + 16}>
+                {nameOf(gear)}
               </text>
             </g>
           )
         })}
-        <g
-          className={isHeld ? 'stick held' : isDisabled ? 'stick loose' : 'stick'}
-          onPointerDown={grab}
-          onPointerMove={drag}
-          onPointerUp={release}
-          onPointerCancel={release}
-        >
-          <ellipse className="shade" cx={at.x + 7} cy={at.y + 8} rx="24" ry="16" />
-          <path
-            d={`M${at.x - 6} ${at.y}L${knob.x - 5} ${knob.y}H${knob.x + 5}L${at.x + 6} ${at.y}Z`}
-            fill="url(#shaft)"
-          />
-          <circle cx={knob.x} cy={knob.y} r="25" fill="url(#walnut)" />
-          <circle className="cap" cx={knob.x} cy={knob.y} r="11" />
-          <path
-            className="engraving"
-            d={`M${knob.x - 5} ${knob.y - 5}v10m5-10v10m-5-5h10v5`}
-          />
+        <path
+          className="lever-shadow"
+          d={`M${foot.x + 4} ${foot.y + 4}l40 26`}
+          filter="url(#tight)"
+        />
+        <path d={lever} fill="url(#chrome)" />
+        <g transform={`translate(${knob.x} ${knob.y})`}>
+          <path d="M-15 40H15L10 66H-10Z" fill="url(#chrome)" />
+          <circle r={KNOB} fill="url(#ball)" />
+          <ellipse className="shine" cx="-17" cy="-31" rx="17" ry="8" transform="rotate(-28 -17 -31)" />
+          <ellipse className={engaged === 'M' ? 'cap remix' : 'cap'} cx="3" cy="-3" rx="29" ry="26" />
+          {engaged === 'M' ? (
+            <image href="./artifacts/claude.svg" x="-18" y="-24" width="42" height="42" />
+          ) : (
+            <path className="engraving" d="M-10-14V8M3-14V8M16-14V8M-10-3H16" />
+          )}
         </g>
       </svg>
       <div className="picks" role="group" aria-label="Gears">
-        {GEARS.map(gear => (
-          <button
-            key={gear}
-            type="button"
-            aria-label={gear === 'R' ? 'Reverse' : `Gear ${gear}, ${modelName(gear)}`}
-            aria-pressed={gear === engaged}
-            disabled={isDisabled}
-            style={{
-              left: `${((SLOTS[gear].x - 36) / 288) * 100}%`,
-              top: `${((SLOTS[gear].y === TOP ? 8 : 252) / 316) * 100}%`,
-            }}
-            onClick={() => onPick(gear)}
-          />
-        ))}
+        {GEARS.map(gear => {
+          const { x, y } = SLOTS[gear]
+          return (
+            <button
+              key={gear}
+              type="button"
+              className="solid"
+              aria-label={labelOf(gear)}
+              aria-pressed={gear === engaged}
+              disabled={isDisabled}
+              style={{ left: 152 + x * (y < 0 ? 79 : 106), top: y < 0 ? 252 : 384 }}
+              onClick={() => onPick(gear)}
+            />
+          )
+        })}
       </div>
+      <div
+        className={isHeld ? 'knob solid held' : isDisabled ? 'knob solid loose' : 'knob solid'}
+        style={{ left: knob.x - KNOB, top: knob.y - KNOB }}
+        onPointerDown={grab}
+        onPointerMove={drag}
+        onPointerUp={release}
+        onPointerCancel={release}
+      />
     </div>
   )
 }

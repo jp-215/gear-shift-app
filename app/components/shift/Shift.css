@@ -1,106 +1,140 @@
-.gate {
+.shift {
   position: relative;
+  width: 380px;
+  height: 580px;
+}
+
+.shift > svg {
+  display: block;
+  width: 100%;
+}
+
+.shift text {
+  text-anchor: middle;
+}
+
+.shadow {
+  opacity: 0.45;
 }
 
 .plate {
-  stroke: #ffffffa0;
+  stroke: #ffffff;
+  stroke-width: 1.5;
 }
 
-.screw circle {
-  fill: #8b918d;
-  stroke: #6c726e;
-}
-
-.screw path {
-  stroke: #3c423f;
-  stroke-width: 1.6;
+.screw {
+  fill: #8d9499;
+  stroke: #5b6166;
 }
 
 .slot,
-.slot-lip {
-  fill: none;
-  stroke-linecap: round;
+.slot-wall,
+.slot-edge {
   stroke-linejoin: round;
 }
 
-.slot-lip {
-  stroke: #f4f6f3;
-  stroke-width: 25;
+.slot-edge {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 11;
+}
+
+.slot-wall {
+  fill: #6d7479;
+  stroke: #6d7479;
+  stroke-width: 8;
 }
 
 .slot {
-  stroke: #101513;
-  stroke-width: 21;
+  fill: #0a0b0c;
+  stroke: #0a0b0c;
+  stroke-width: 5;
+  transform: translateY(2px);
 }
 
 .legend {
-  fill: var(--ink);
+  fill: #1c1f21;
 }
 
-.legend.reverse {
-  fill: var(--red);
+.legend-M {
+  fill: #74290f;
 }
 
-.gear {
-  font-size: 25px;
+.legend-R {
+  fill: #8a1510;
+}
+
+.number {
+  font-size: 22px;
 }
 
 .name {
   font-size: 14px;
 }
 
-.picks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.picks button {
-  position: absolute;
-  width: 25%;
-  height: 14.5%;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.picks button:enabled:hover {
-  background: #0000001a;
-}
-
-.picks button:focus-visible {
-  outline-color: var(--ink);
-}
-
-.stick {
-  -webkit-app-region: no-drag;
-  cursor: grab;
-  touch-action: none;
-}
-
-.stick.held {
-  cursor: grabbing;
-}
-
-.stick.loose,
-.picks button:disabled {
-  cursor: default;
-}
-
-.shade {
+.lever-shadow {
+  fill: none;
+  stroke: #000000;
+  stroke-width: 13;
+  stroke-linecap: round;
   opacity: 0.3;
 }
 
+.shine {
+  fill: #ffffff;
+  opacity: 0.5;
+}
+
 .cap {
-  fill: #ece2c8;
-  stroke: #32170a;
+  fill: #17191b;
+  stroke: #9ba2a7;
+  stroke-width: 2.5;
+}
+
+.cap.remix {
+  fill: #faf9f5;
 }
 
 .engraving {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
+  stroke: #f2f3f4;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.picks button {
+  position: absolute;
+  width: 76px;
+  height: 106px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.picks button:enabled:hover {
+  background: #00000014;
+}
+
+.picks button:focus-visible {
+  outline: 2px solid #1c1f21;
+}
+
+.knob {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.knob.held {
+  cursor: grabbing;
+}
+
+.knob.loose,
+.picks button:disabled {
+  cursor: default;
 }

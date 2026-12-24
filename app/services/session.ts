@@ -12,4 +12,5 @@ export const session: LinkApi = {
   onView: listener => window.gearShift.onView(listener),
   attach: sessionId => window.gearShift.attach(sessionId),
   shift: (gear, isReverse) => window.gearShift.shift(gear, isReverse),
+  remix: brief => window.gearShift.remix(brief),
 }

@@ -17,7 +17,7 @@ export function Session({ sessions, attached, hasEnded, isShifting, onAttach }) 
   if (hasEnded) return null
   if (!attached) {
     return (
-      <div className="session">
+      <div className="session solid">
         Session already open? Type <code>/reload-plugins</code> in it
         <small>
           First time: run <code>npm run connect</code> in this project
@@ -26,7 +26,7 @@ export function Session({ sessions, attached, hasEnded, isShifting, onAttach }) 
     )
   }
   return (
-    <div className="session">
+    <div className="session solid">
       Driving{' '}
       {sessions.length > 1 ? (
         <select

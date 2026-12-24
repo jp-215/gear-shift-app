@@ -1,13 +1,66 @@
 .status {
-  height: 24px;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 502px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  color: #f4f5f6;
+  text-align: center;
+}
+
+.status div {
+  flex: 1;
+  min-width: 0;
+}
+
+.status strong,
+.status p {
+  display: block;
   margin: 0;
   overflow: hidden;
-  text-align: center;
-  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.problem {
+.status strong {
+  font-size: 21px;
+  font-weight: normal;
+  line-height: 25px;
+}
+
+.status p {
+  font-size: 14px;
+  line-height: 18px;
+  color: #d5d9dc;
+}
+
+.status p.problem {
   color: #ffb3a4;
+}
+
+.status button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 12px;
+  color: #d5d9dc;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.status button:hover {
+  background: #ffffff1c;
+}
+
+.status svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

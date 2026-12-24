@@ -17,6 +17,25 @@ let socketPath = ''
 // Fixed for the life of the process, so a /clear keeps the same link.
 let linkId = ''
 let cwd = ''
+type Member = { id: string; role: string; task: string; status: 'working' | 'done' | 'failed' }
+
+type Remix = {
+  id: string
+  brief: string
+  status: 'working' | 'done' | 'stopped' | 'failed'
+  team: Member[]
+  problem?: string
+}
+
+const TEAM = 'gear-shift:'
+// Between two subagents the session can look idle for a moment.
+const QUIET_TICKS = 3
+
+let remix: Remix | undefined
+// The turn after the brief has begun, so an idle session means it is over.
+let hasBegun = false
+let quietTicks = 0
+let lastReason = ''
 let status = 'idle'
 let lastActive = 0
 let isLinked = false
@@ -100,6 +119,35 @@ async function drive($: EngineInterface) {
   }
 }
 
+async function tell($: EngineInterface) {
+  if (remix) await post($, '/remix', { remix }).catch(() => {})
+}
+
+async function start($: EngineInterface, id: string, brief: string) {
+  remix = { id, brief, status: 'working', team: [] }
+  hasBegun = false
+  quietTicks = 0
+  lastReason = ''
+  try {
+    await $.command.run({ command: 'gear-shift:remix', args: brief })
+  } catch (error) {
+    if (remix?.id !== id) return
+    remix = { ...remix, status: 'failed', problem: reason(error) }
+    await tell($)
+  }
+}
+
+// The team is finished when the session has gone quiet and nobody is working.
+async function settle($: EngineInterface) {
+  if (remix?.status !== 'working' || !hasBegun) return
+  const isQuiet = status === 'idle' && !remix.team.some(one => one.status === 'working')
+  quietTicks = isQuiet ? quietTicks + 1 : 0
+  if (quietTicks < QUIET_TICKS) return
+  const ended = lastReason === 'aborted' ? 'stopped' : lastReason === 'answer' ? 'done' : 'failed'
+  remix = { ...remix, status: ended }
+  await tell($)
+}
+
 async function listen($: EngineInterface) {
   if (isLinked) return
   isLinked = true
@@ -118,6 +166,7 @@ async function listen($: EngineInterface) {
       for (const line of lines) {
         if (!line) continue
         const sent = JSON.parse(line)
+        if (sent.type === 'remix') void start($, String(sent.id), String(sent.brief))
         if (sent.type !== 'shift') continue
         wanted = {
           id: String(sent.id),
@@ -146,6 +195,7 @@ export const register: Register = on => {
     cwd = e.cwd
     lastActive = await $.clock.now()
     $.clock.every(TICK_MS, () => {
+      void settle($)
       if (isLinked) void report($).catch(() => {})
       else void listen($)
     })
@@ -159,7 +209,34 @@ export const register: Register = on => {
 
   on('session.state', async ($, e, next) => {
     status = e.status
+    if (status === 'busy' && remix?.status === 'working') hasBegun = true
     if (isLinked) void report($).catch(() => {})
+    return next(e)
+  })
+
+  on('agent.spawn', async ($, e, next) => {
+    const spawned = await next(e)
+    if (remix?.status === 'working' && e.subagentType.startsWith(TEAM) && spawned.agentId) {
+      const role = e.subagentType.slice(TEAM.length)
+      const member: Member = { id: spawned.agentId, role, task: e.description, status: 'working' }
+      remix = { ...remix, team: [...remix.team, member] }
+      void tell($)
+    }
+    return spawned
+  }).catch(($, e, next) => next(e))
+
+  on('agent.report', async ($, e, next) => {
+    if (remix?.team.some(one => one.id === e.agentId)) {
+      const ended = e.status === 'completed' ? 'done' : 'failed'
+      const team = remix.team.map(one => (one.id === e.agentId ? { ...one, status: ended } as Member : one))
+      remix = { ...remix, team }
+      void tell($)
+    }
+    return next(e)
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    if (e.agentId === undefined) lastReason = e.reason
     return next(e)
   })
 

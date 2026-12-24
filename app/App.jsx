@@ -1,8 +1,8 @@
-import { Controls } from './components/controls/Controls'
+import { Remix } from './components/remix/Remix'
 import { Session } from './components/session/Session'
 import { Shift } from './components/shift/Shift'
 import { Status } from './components/status/Status'
-import { Tach } from './components/tach/Tach'
+import { useFrame } from './hooks/useFrame'
 import { useMute } from './hooks/useMute'
 import { useSession } from './hooks/useSession'
 import { useShifter } from './hooks/useShifter'
@@ -11,17 +11,18 @@ import { session } from './services/session'
 export function App() {
   const { sessions, attached, hasEnded } = useSession()
   const { isMuted, toggleMute, play } = useMute()
-  const { state, at, isHeld, shift, grab, drag, release } = useShifter(attached, play)
-  const isShifting = state.pending !== undefined
+  const { state, slot, at, isHeld, shift, grab, drag, release } = useShifter(attached, play)
+  const isRemixing = attached !== undefined && state.isRemix === true
+  useFrame(isRemixing)
 
   return (
     <main className="console">
-      <Controls isMuted={isMuted} onToggleMute={toggleMute} onClose={() => window.close()} />
-      <Tach gear={state.engaged} model={attached?.model} isShifting={isShifting} />
-      <Status state={state} attached={attached} hasEnded={hasEnded} />
+      {isRemixing && (
+        <Remix remix={attached.remix} isAsking={attached.status === 'waiting'} onSend={session.remix} />
+      )}
       <Shift
         at={at}
-        engaged={state.engaged}
+        engaged={slot}
         isDisabled={!attached}
         isHeld={isHeld}
         onGrab={grab}
@@ -29,11 +30,19 @@ export function App() {
         onRelease={release}
         onPick={gear => void shift(gear)}
       />
+      <Status
+        state={state}
+        attached={attached}
+        hasEnded={hasEnded}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
+        onClose={() => window.close()}
+      />
       <Session
         sessions={sessions}
         attached={attached}
         hasEnded={hasEnded}
-        isShifting={isShifting}
+        isShifting={state.pending !== undefined}
         onAttach={id => void session.attach(id)}
       />
     </main>

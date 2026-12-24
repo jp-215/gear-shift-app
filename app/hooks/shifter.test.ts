@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { gearOf } from '../../shared/gears'
-import { type Shifter, shifter } from './shifter'
+import { type Shifter, shifter, slotOf } from './shifter'
 
 describe('shifter', () => {
   const opus: Shifter = { engaged: '3' }
@@ -30,6 +30,14 @@ describe('shifter', () => {
     expect(shifter({ engaged: '1', previous: '3' }, { type: 'attach', gear: '2' })).toEqual({
       engaged: '2',
     })
+  })
+
+  test('Remix keeps the model, also when that changes, until another gear', () => {
+    const remix = shifter({ engaged: '3', previous: '1' }, { type: 'remix' })
+    expect(slotOf(remix)).toBe('M')
+    const synced = shifter(remix, { type: 'sync', gear: '4' })
+    expect(synced).toEqual({ engaged: '4', previous: '3', isRemix: true })
+    expect(slotOf(shifter(synced, { type: 'engaged', gear: '4' }))).toBe('4')
   })
 
   test('only the exact models have gears', () => {

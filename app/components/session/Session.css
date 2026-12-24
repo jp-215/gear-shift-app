@@ -1,26 +1,30 @@
 .session {
-  padding-top: 8px;
+  width: 300px;
+  margin: 4px auto 0;
+  padding: 7px 14px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 18px;
+  color: #f4f5f6;
+  background: #181b1d;
+  border-radius: 12px;
 }
 
 .session small {
   display: block;
-  font-size: 12px;
-  opacity: 0.75;
+  font-size: 13px;
+  color: #c3c8cc;
 }
 
 .session select {
   max-width: 200px;
   font: inherit;
-  color: var(--cream);
-  background: var(--paint);
-  border: 1px solid #ffffff55;
+  color: inherit;
+  background: #2b3033;
+  border: 1px solid #858c91;
   border-radius: 5px;
-  -webkit-app-region: no-drag;
 }
 
 .session code {
-  font: 11px ui-monospace, monospace;
+  font: 12px ui-monospace, monospace;
 }

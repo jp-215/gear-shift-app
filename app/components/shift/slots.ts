@@ -1,62 +1,45 @@
 import type { Gear } from '../../../shared/gears'
 
+/** A place on the gate: `x` from the left slot (-1) to the right (1), `y` from far (-1) to near (1). */
 export type Point = { x: number; y: number }
 
-export const COLUMNS = [62, 144, 226] as const
-export const TOP = 98
-export const NEUTRAL = 164
-export const BOTTOM = 230
+const FAR = -1
+const NEUTRAL = 0
+const NEAR = 1
 
 export const SLOTS: Record<Gear, Point> = {
-  '1': { x: COLUMNS[0], y: TOP },
-  '2': { x: COLUMNS[0], y: BOTTOM },
-  '3': { x: COLUMNS[1], y: TOP },
-  '4': { x: COLUMNS[1], y: BOTTOM },
-  R: { x: COLUMNS[2], y: BOTTOM },
+  '1': { x: -1, y: FAR },
+  '2': { x: -1, y: NEAR },
+  '3': { x: 0, y: FAR },
+  '4': { x: 0, y: NEAR },
+  M: { x: 1, y: FAR },
+  R: { x: 1, y: NEAR },
 }
 
 export const GEARS = Object.keys(SLOTS) as Gear[]
 
-/** Where the stick rests with no gear: between the columns. */
-export const REST: Point = { x: COLUMNS[1], y: NEUTRAL }
+/** Where the stick rests with no gear: between the slots. */
+export const REST: Point = { x: 0, y: NEUTRAL }
 
 export const restOf = (gear: Gear | undefined) => (gear ? SLOTS[gear] : REST)
 
-const NEUTRAL_BAND = 12
+const NEUTRAL_BAND = 0.2
 const ENGAGE_AT = 0.6
 
-const clamp = (n: number, low: number, high: number) =>
-  Math.min(high, Math.max(low, n))
-
-const nearestColumn = (x: number) =>
-  COLUMNS.reduce<number>((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a), COLUMNS[0])
-
-// Reverse has no slot above it.
-const topOf = (column: number) => (column === COLUMNS[2] ? NEUTRAL : TOP)
+const clamp = (n: number) => Math.min(1, Math.max(-1, n))
 
 /** Where the stick goes when pulled towards `to`: along the slots, never across the plate. */
 export function pull(from: Point, to: Point): Point {
-  const side = Math.sign(from.y - NEUTRAL)
-  if (side !== 0 && (to.y - NEUTRAL) * side > NEUTRAL_BAND) {
-    return { x: from.x, y: clamp(to.y, topOf(from.x), BOTTOM) }
-  }
-  if (Math.abs(to.y - NEUTRAL) <= NEUTRAL_BAND) {
-    return { x: clamp(to.x, COLUMNS[0], COLUMNS[2]), y: NEUTRAL }
-  }
-  const x = nearestColumn(to.x)
-  return { x, y: clamp(to.y, topOf(x), BOTTOM) }
+  const side = Math.sign(from.y)
+  if (side !== 0 && to.y * side > NEUTRAL_BAND) return { x: from.x, y: clamp(to.y) }
+  if (Math.abs(to.y) <= NEUTRAL_BAND) return { x: clamp(to.x), y: NEUTRAL }
+  // `+ 0` turns a rounded -0 into 0.
+  return { x: Math.round(clamp(to.x)) + 0, y: clamp(to.y) }
 }
 
 /** The gear a released stick falls into, if it is far enough down a slot. */
-export function gearAt(at: Point): Gear | undefined {
-  const depth = Math.abs(at.y - NEUTRAL) / (BOTTOM - NEUTRAL)
-  if (depth < ENGAGE_AT) return undefined
-  return GEARS.find(
-    gear =>
-      SLOTS[gear].x === at.x &&
-      Math.sign(SLOTS[gear].y - NEUTRAL) === Math.sign(at.y - NEUTRAL),
-  )
-}
+export const gearAt = (at: Point) =>
+  GEARS.find(gear => SLOTS[gear].x === at.x && SLOTS[gear].y * at.y >= ENGAGE_AT)
 
 /** The corners the stick turns between two places. */
 export function route(from: Point, to: Point): Point[] {
@@ -68,7 +51,7 @@ export function along(points: Point[], progress: number): Point {
   const lengths = points
     .slice(1)
     .map((p, i) => Math.hypot(p.x - points[i]!.x, p.y - points[i]!.y))
-  let left = lengths.reduce((a, b) => a + b, 0) * clamp(progress, 0, 1)
+  let left = lengths.reduce((a, b) => a + b, 0) * Math.min(1, Math.max(0, progress))
   for (const [i, length] of lengths.entries()) {
     const a = points[i]!
     const b = points[i + 1]!

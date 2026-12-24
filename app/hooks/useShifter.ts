@@ -4,7 +4,7 @@ import type { SessionView } from '../../shared/link'
 import { gearAt, type Point, pull, REST, restOf, SLOTS } from '../components/shift/slots'
 import { session } from '../services/session'
 import { sounds } from '../services/sounds'
-import { shifter } from './shifter'
+import { shifter, slotOf } from './shifter'
 import { useStick } from './useStick'
 
 /** Moves the stick, shifts the session, and keeps the two in step. */
@@ -15,16 +15,23 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
   const isShifting = useRef(false)
   const attachedId = attached?.id
   const sessionGear = gearOf(attached?.model)
+  const slot = slotOf(state)
 
   const shift = useCallback(
     async (gear: Gear) => {
       if (isShifting.current || !attachedId) return
-      if (gear === state.engaged) return travel(SLOTS[gear])
+      if (gear === slot) return travel(SLOTS[gear])
       isShifting.current = true
       send({ type: 'request', gear })
       try {
         await travel(SLOTS[gear])
         play(sounds.clunk)
+        if (gear === 'M') return send({ type: 'remix' })
+        // Out of Remix the model is still the same, so there is nothing to ask Claude.
+        if (state.isRemix && (gear === 'R' || gear === state.engaged)) {
+          await travel(restOf(state.engaged))
+          return send({ type: 'engaged', gear: state.engaged })
+        }
         const target = gear === 'R' ? (state.previous ?? state.engaged) : gear
         if (!target) throw new Error('Nothing to go back to yet')
         const { isDone, message } = await session.shift(target, gear === 'R')
@@ -37,7 +44,7 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
         send({ type: 'engaged', gear: target, note: gear === 'R' ? message : undefined })
       } catch (error) {
         play(sounds.grind)
-        await travel(restOf(state.engaged))
+        await travel(restOf(slot))
         send({
           type: 'failed',
           problem: error instanceof Error ? error.message : 'That gear did not engage',
@@ -46,7 +53,7 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
         isShifting.current = false
       }
     },
-    [attachedId, play, state.engaged, state.previous, travel],
+    [attachedId, play, slot, state.engaged, state.previous, state.isRemix, travel],
   )
 
   // Another session, or none: start afresh from its model.
@@ -58,14 +65,16 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
       send({ type: 'attach', gear: sessionGear })
     } else if (sessionGear !== state.engaged) {
       send({ type: 'sync', gear: sessionGear })
+      if (state.isRemix) return
     } else return
     void travel(restOf(sessionGear))
-  }, [attachedId, sessionGear, isHeld, state.pending, state.engaged, travel])
+  }, [attachedId, sessionGear, isHeld, state.pending, state.engaged, state.isRemix, travel])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.target instanceof HTMLSelectElement) return
+      // Letters typed into the chat are words, not gears.
+      if (event.target instanceof Element && event.target.closest('select, textarea')) return
       const key = event.key.toUpperCase()
       if (key in SLOTS) void shift(key as Gear)
     }
@@ -84,8 +93,8 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
     setHeld(false)
     const gear = gearAt(here.current)
     if (gear) void shift(gear)
-    else void travel(restOf(state.engaged))
+    else void travel(restOf(slot))
   }
 
-  return { state, at, isHeld, shift, grab, drag, release }
+  return { state, slot, at, isHeld, shift, grab, drag, release }
 }

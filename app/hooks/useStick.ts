@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { along, type Point, route } from '../components/shift/slots'
 
-const PIXELS_PER_MS = 0.95
+// One slot's length, from neutral to its end.
+const MS_PER_THROW = 130
 
 /** The stick's place on the gate, and moving it there along the slots. */
 export function useStick(start: Point) {
@@ -32,7 +33,7 @@ export function useStick(start: Point) {
         }
         const began = performance.now()
         const step = (now: number) => {
-          const t = Math.min(1, Math.max(0, (now - began) / (length / PIXELS_PER_MS)))
+          const t = Math.min(1, Math.max(0, (now - began) / (length * MS_PER_THROW)))
           here.current = along(path, t * t * (3 - 2 * t))
           setAt(here.current)
           if (t < 1) frame.current = requestAnimationFrame(step)
