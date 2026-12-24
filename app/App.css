@@ -13,15 +13,6 @@ body {
   background: transparent;
 }
 
-/* Held to the right edge, so the shifter stays put when the window widens. */
-.console {
-  position: fixed;
-  right: 0;
-  top: 0;
-  width: 380px;
-  height: 640px;
-}
-
 button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;

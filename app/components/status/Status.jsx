@@ -25,7 +25,7 @@ function describe(state, { status, remix }) {
 }
 
 /**
- * The plate's front edge: the model, what is going on, and the sound and close buttons.
+ * The readout over the track: the model, what is going on, and the sound and close buttons.
  *
  * @param {{
  *   state: Shifter

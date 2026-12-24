@@ -17,7 +17,6 @@ const api: LinkApi = {
 contextBridge.exposeInMainWorld('gearShift', api)
 
 const frame: FrameApi = {
-  setWide: isWide => ipcRenderer.send('frame:wide', isWide),
   setSolid: isSolid => ipcRenderer.send('frame:solid', isSolid),
 }
 

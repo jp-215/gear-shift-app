@@ -1,12 +1,15 @@
 .session {
-  width: 300px;
-  margin: 4px auto 0;
-  padding: 7px 14px;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 316px;
+  min-height: 64px;
+  padding: 13px 10px;
   text-align: center;
   font-size: 14px;
   line-height: 18px;
   color: #f4f5f6;
-  background: #181b1d;
+  background: #07080bd9;
   border-radius: 12px;
 }
 

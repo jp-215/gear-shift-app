@@ -6,8 +6,7 @@ declare global {
   }
 }
 
-/** The desktop window around the shifter. */
+/** The desktop window around the cockpit. */
 export const frame: FrameApi = {
-  setWide: isWide => window.gearFrame.setWide(isWide),
   setSolid: isSolid => window.gearFrame.setSolid(isSolid),
 }
