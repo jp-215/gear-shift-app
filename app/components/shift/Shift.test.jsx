@@ -41,7 +41,7 @@ describe('gate', () => {
     const neutral = pull(SLOTS['1'], { x: -0.4, y: 0.1 })
     expect(neutral).toEqual({ x: -0.4, y: 0 })
     expect(pull(neutral, { x: -0.1, y: 1.6 })).toEqual(SLOTS['4'])
-    expect(pull(neutral, { x: 0.8, y: -2 })).toEqual(SLOTS.M)
+    expect(pull(neutral, { x: 0.8, y: 2 })).toEqual(SLOTS.M)
   })
 
   test('every slot end is its own gear, and a half-pulled stick is none', () => {
@@ -56,4 +56,8 @@ describe('gate', () => {
     expect(along(path, 1)).toEqual(SLOTS['4'])
     expect(along(route(SLOTS['1'], SLOTS['1']), 0.5)).toEqual(SLOTS['1'])
   })
+})
+
+test('the right column has only its near slot', () => {
+  expect(pull(REST, { x: 1, y: -1 })).toEqual({ x: 1, y: 0 })
 })

@@ -40,8 +40,8 @@ test('it shows the team, and takes no second brief while it works', () => {
   const onSend = vi.fn()
   const { rerender } = render(<Remix remix={remix} isAsking={false} onSend={onSend} />)
   expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual([
-    'plannerPlan taglinesDone',
-    'builderWrite taglinesWorking',
+    'planner Plan taglinesDone',
+    'builder Write taglinesWorking',
   ])
   fireEvent.change(box(), { target: { value: 'more' } })
   fireEvent.keyDown(box(), { key: 'Enter' })

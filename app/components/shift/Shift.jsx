@@ -9,7 +9,7 @@ import './Shift.css'
 
 // The slots seen in perspective: wider apart towards the front of the plate.
 const SLOT_PATH =
-  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 300L279 300L305 440L282 440ZM99 362L281 362L283 378L97 378Z'
+  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 362L279 362L305 440L282 440ZM99 362L281 362L283 378L97 378Z'
 /** @type {[number, number, number][]} */
 const SCREWS = [
   [94, 254, 5],
@@ -24,20 +24,19 @@ const LEGENDS = {
   // Beside its slot, where the lever in 4th does not cover it.
   '3': { x: 216, y: 272 },
   '4': { x: 190, y: 470 },
-  M: { x: 269, y: 272 },
-  R: { x: 297, y: 470 },
+  M: { x: 297, y: 470 },
 }
 const KNOB = 52
 // What a full throw of the stick is, in pixels of pointer travel.
 const THROW = { x: 110, y: 62 }
-// How large it is drawn; `.shift` in Shift.css has the same number.
+// How large the gate is drawn in the cockpit.
 const SCALE = 0.68
 
 /** @param {Gear} gear */
-const nameOf = gear => (gear === 'M' ? 'Remix' : gear === 'R' ? 'Reverse' : MODELS[gear].name)
+const nameOf = gear => (gear === 'M' ? 'Remix' : MODELS[gear].name)
 /** @param {Gear} gear */
 const labelOf = gear =>
-  gear === 'M' || gear === 'R' ? nameOf(gear) : `Gear ${gear}, ${modelName(gear)}`
+  gear === 'M' ? nameOf(gear) : `Gear ${gear}, ${modelName(gear)}`
 
 /**
  * The gate and its lever.
@@ -82,35 +81,36 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
   const lever = `M${knob.x - 6} ${knob.y + 40}H${knob.x + 6}L${foot.x + 8} ${foot.y}Q${foot.x} ${foot.y + 7} ${foot.x - 8} ${foot.y}Z`
 
   return (
-    <div className="shift">
+    <div className="shift solid" style={{ transform: `scale(${SCALE})` }}>
       <svg viewBox="0 0 380 580" aria-hidden="true">
         <defs>
-          <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f4f5f6" />
-            <stop offset=".32" stopColor="#c3c8cc" />
-            <stop offset=".5" stopColor="#eceeef" />
-            <stop offset=".72" stopColor="#b4babe" />
-            <stop offset="1" stopColor="#dde0e2" />
+          <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill="#15181b" />
+            <path d="M0 0L8 8M-2 6L6 14M6 -2L14 6" stroke="#262b30" strokeWidth="2.4" />
+          </pattern>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ffffff" stopOpacity=".16" />
+            <stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000000" stopOpacity=".35" />
           </linearGradient>
-          <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#4a5055" />
-            <stop offset=".18" stopColor="#24282b" />
-            <stop offset="1" stopColor="#121415" />
+          <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8d959b" />
+            <stop offset=".3" stopColor="#dfe3e6" />
+            <stop offset=".6" stopColor="#7d858b" />
+            <stop offset="1" stopColor="#3b4248" />
           </linearGradient>
-          <linearGradient id="chrome">
-            <stop offset="0" stopColor="#4d5358" />
-            <stop offset=".22" stopColor="#c9ced2" />
-            <stop offset=".38" stopColor="#ffffff" />
-            <stop offset=".56" stopColor="#8b9297" />
-            <stop offset=".74" stopColor="#2f3437" />
-            <stop offset="1" stopColor="#a5abb0" />
+          <linearGradient id="titanium">
+            <stop offset="0" stopColor="#2a2f34" />
+            <stop offset=".3" stopColor="#c4cad0" />
+            <stop offset=".5" stopColor="#ffffff" />
+            <stop offset=".72" stopColor="#7c848a" />
+            <stop offset="1" stopColor="#252a2e" />
           </linearGradient>
           <radialGradient id="ball" cx=".36" cy=".26" r=".85">
-            <stop offset="0" stopColor="#6a7176" />
-            <stop offset=".22" stopColor="#2d3134" />
-            <stop offset=".62" stopColor="#0d0f10" />
-            <stop offset=".92" stopColor="#050606" />
-            <stop offset="1" stopColor="#3a4044" />
+            <stop offset="0" stopColor="#4a5057" />
+            <stop offset=".25" stopColor="#1d2125" />
+            <stop offset=".7" stopColor="#0a0c0d" />
+            <stop offset="1" stopColor="#050607" />
           </radialGradient>
           <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="7" />
@@ -123,13 +123,18 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
         <g className="solid">
           <path
             d="M10 482Q8 500 26 500H354Q372 500 370 482L372 536Q372 558 350 558H30Q8 558 8 536Z"
-            fill="url(#lip)"
+            fill="url(#alu)"
           />
           <path
             className="plate"
             d="M96 241H284Q300 241 304 256L369 480Q374 500 354 500H26Q6 500 11 480L76 256Q80 241 96 241Z"
-            fill="url(#plate)"
+            fill="url(#carbon)"
           />
+          <path
+            d="M96 241H284Q300 241 304 256L369 480Q374 500 354 500H26Q6 500 11 480L76 256Q80 241 96 241Z"
+            fill="url(#sheen)"
+          />
+          <path className="stripe" d="M16 506H364L366 511H14Z" />
           {SCREWS.map(([x, y, r]) => (
             <ellipse key={`${x},${y}`} className="screw" cx={x} cy={y} rx={r} ry={r * 0.72} />
           ))}
@@ -159,16 +164,17 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
           d={`M${foot.x + 4} ${foot.y + 4}l40 26`}
           filter="url(#tight)"
         />
-        <path d={lever} fill="url(#chrome)" />
+        <path d={lever} fill="url(#titanium)" />
         <g transform={`translate(${knob.x} ${knob.y})`}>
-          <path d="M-15 40H15L10 66H-10Z" fill="url(#chrome)" />
+          <path d="M-15 40H15L10 66H-10Z" fill="url(#titanium)" />
           <circle r={KNOB} fill="url(#ball)" />
           <ellipse className="shine" cx="-17" cy="-31" rx="17" ry="8" transform="rotate(-28 -17 -31)" />
+          <circle className="trim" r={KNOB - 5} />
           <ellipse className={engaged === 'M' ? 'cap remix' : 'cap'} cx="3" cy="-3" rx="29" ry="26" />
           {engaged === 'M' ? (
             <image href="./artifacts/claude.svg" x="-18" y="-24" width="42" height="42" />
           ) : (
-            <path className="engraving" d="M-10-14V8M3-14V8M16-14V8M-10-3H16" />
+            <path className="engraving" d="M-10-14V8M3-14V8M16-3V8M-10-3H16" />
           )}
         </g>
       </svg>

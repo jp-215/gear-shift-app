@@ -1,13 +1,12 @@
 .session {
   position: absolute;
-  right: 16px;
-  top: 16px;
-  width: 316px;
-  min-height: 64px;
-  padding: 13px 10px;
+  left: 80px;
+  top: 484px;
+  width: 300px;
+  padding: 6px 10px;
   text-align: center;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 16px;
   color: #f4f5f6;
   background: #07080bd9;
   border-radius: 12px;
@@ -15,7 +14,8 @@
 
 .session small {
   display: block;
-  font-size: 13px;
+  font-size: 11px;
+  line-height: 14px;
   color: #c3c8cc;
 }
 

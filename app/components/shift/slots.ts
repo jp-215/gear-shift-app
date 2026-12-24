@@ -1,19 +1,19 @@
 import type { Gear } from '../../../shared/gears'
 
-/** A place on the gate: `x` from the left slot (-1) to the right (1), `y` from far (-1) to near (1). */
+/** A place on the gate: `x` from the left column (-1) to the right (1), `y` from far (-1) to near (1). */
 export type Point = { x: number; y: number }
 
 const FAR = -1
 const NEUTRAL = 0
 const NEAR = 1
 
+// The right column has only its near slot: Remix.
 export const SLOTS: Record<Gear, Point> = {
   '1': { x: -1, y: FAR },
   '2': { x: -1, y: NEAR },
   '3': { x: 0, y: FAR },
   '4': { x: 0, y: NEAR },
-  M: { x: 1, y: FAR },
-  R: { x: 1, y: NEAR },
+  M: { x: 1, y: NEAR },
 }
 
 export const GEARS = Object.keys(SLOTS) as Gear[]
@@ -33,8 +33,9 @@ export function pull(from: Point, to: Point): Point {
   const side = Math.sign(from.y)
   if (side !== 0 && to.y * side > NEUTRAL_BAND) return { x: from.x, y: clamp(to.y) }
   if (Math.abs(to.y) <= NEUTRAL_BAND) return { x: clamp(to.x), y: NEUTRAL }
-  // `+ 0` turns a rounded -0 into 0.
-  return { x: Math.round(clamp(to.x)) + 0, y: clamp(to.y) }
+  // `+ 0` turns a rounded -0 into 0. A pull into the right column's far end stops at neutral.
+  const x = Math.round(clamp(to.x)) + 0
+  return { x, y: x === 1 && to.y < 0 ? NEUTRAL : clamp(to.y) }
 }
 
 /** The gear a released stick falls into, if it is far enough down a slot. */

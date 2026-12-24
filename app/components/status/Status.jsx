@@ -16,12 +16,10 @@ function describe(state, { status, remix }) {
   if ((state.pending || isWorking) && status === 'waiting') return 'Claude is asking you in the terminal'
   if (state.pending === 'M') return 'Shifting to Remix…'
   if (state.pending && status === 'busy') return 'Shifts when Claude is free…'
-  if (state.pending === 'R') return 'Reversing…'
   if (state.pending) return `Shifting to ${modelName(state.pending)}…`
   if (state.note) return state.note
   if (state.isRemix) return isWorking ? 'The team is working' : 'Brief the team in the chat'
-  if (state.previous) return `R rewinds, back to ${modelName(state.previous)}`
-  return 'Drag the stick, or press 1–4'
+  return 'Drag the stick, or press 1–4 or M'
 }
 
 /**

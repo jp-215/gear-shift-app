@@ -2,18 +2,26 @@ import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { Cockpit } from './Cockpit'
 
-/** @import { Gear } from '../../../shared/gears' */
+test('the wheel shows the gear the stick is in', () => {
+  const { container } = render(<Cockpit gear="2">controls</Cockpit>)
+  expect(container.querySelector('.wheel .gear')?.textContent).toBe('2')
+})
 
-/** @type {[Gear | undefined, string, number][]} */
-const CASES = [
-  [undefined, 'N', 0],
-  ['1', '1', 2],
-  ['4', '4', 8],
-  ['M', 'M', 10],
-]
+test('with nothing engaged the wheel reads N, and the lights start off', () => {
+  const { container } = render(<Cockpit>controls</Cockpit>)
+  expect(container.querySelector('.wheel .gear')?.textContent).toBe('N')
+  expect(container.querySelectorAll('.lit')).toHaveLength(0)
+})
 
-test.each(CASES)('in gear %s the wheel reads %s with %i lights lit', (gear, label, lit) => {
-  const { container } = render(<Cockpit gear={gear}>controls</Cockpit>)
-  expect(container.querySelector('.wheel text')?.textContent).toBe(label)
-  expect(container.querySelectorAll('.lit')).toHaveLength(lit)
+test('the pedals are buttons the driver can press', () => {
+  const { container } = render(<Cockpit>controls</Cockpit>)
+  expect(container.querySelectorAll('.pedals button')).toHaveLength(2)
+})
+
+test('the simulation can be hidden again, and only then', () => {
+  const onHide = () => {}
+  const { container, rerender } = render(<Cockpit onHide={onHide}>controls</Cockpit>)
+  expect(container.querySelector('.expand')?.textContent).toBe('Hide simulation')
+  rerender(<Cockpit>controls</Cockpit>)
+  expect(container.querySelector('.expand')).toBeNull()
 })

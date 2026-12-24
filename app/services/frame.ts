@@ -9,4 +9,5 @@ declare global {
 /** The desktop window around the cockpit. */
 export const frame: FrameApi = {
   setSolid: isSolid => window.gearFrame.setSolid(isSolid),
+  setView: view => window.gearFrame.setView(view),
 }

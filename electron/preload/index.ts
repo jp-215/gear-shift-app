@@ -10,7 +10,7 @@ const api: LinkApi = {
     return () => ipcRenderer.off('link:changed', hear)
   },
   attach: sessionId => ipcRenderer.invoke('link:attach', sessionId),
-  shift: (gear, isReverse) => ipcRenderer.invoke('link:shift', gear, isReverse),
+  shift: gear => ipcRenderer.invoke('link:shift', gear),
   remix: brief => ipcRenderer.invoke('link:remix', brief),
 }
 
@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('gearShift', api)
 
 const frame: FrameApi = {
   setSolid: isSolid => ipcRenderer.send('frame:solid', isSolid),
+  setView: view => ipcRenderer.send('frame:view', view),
 }
 
 contextBridge.exposeInMainWorld('gearFrame', frame)

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
-import { FRAME } from '../../shared/frame'
+import { SIZES } from '../../shared/frame'
 import { FORWARD } from '../../shared/gears'
 import { openLink } from './link'
 
@@ -9,20 +9,27 @@ const MAX_BRIEF = 20_000
 // Long enough to see the engine stop.
 const FAREWELL_MS = 1200
 
-// The bottom right corner of the right-hand display.
-function dockedBounds() {
+// Centred down the right-hand display, at the given size.
+function dockedBounds(size: { width: number; height: number }) {
   const areas = screen.getAllDisplays().map(display => display.workArea)
   const area = areas.reduce((a, b) => (b.x + b.width > a.x + a.width ? b : a))
   return {
-    x: area.x + area.width - FRAME.width - MARGIN,
-    y: area.y + area.height - FRAME.height - MARGIN,
-    ...FRAME,
+    x: area.x + area.width - size.width - MARGIN,
+    y: area.y + Math.round((area.height - size.height) / 2),
+    ...size,
   }
 }
 
+function isOnScreen(at: { x: number; y: number; width: number; height: number }) {
+  return screen
+    .getAllDisplays()
+    .some(({ workArea: a }) => at.x < a.x + a.width && at.x + at.width > a.x && at.y < a.y + a.height && at.y + at.height > a.y)
+}
+
 function openShifter() {
+  let size = SIZES.gate
   const window = new BrowserWindow({
-    ...dockedBounds(),
+    ...dockedBounds(size),
     title: 'Gear Shift',
     frame: false,
     transparent: true,
@@ -42,10 +49,23 @@ function openShifter() {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
 
-  const dock = () => window.setBounds(dockedBounds())
+  // Moves it back only when a display change has left it off every screen.
+  const dock = () => {
+    if (!isOnScreen(window.getBounds())) window.setBounds(dockedBounds(size))
+  }
   screen.on('display-added', dock)
   screen.on('display-removed', dock)
   screen.on('display-metrics-changed', dock)
+  // Resizes for what is showing. The right edge stays put, so the gear shift does not jump.
+  window.webContents.ipc.on('frame:view', (_, view) => {
+    size = view === 'full' ? SIZES.full : view === 'remix' ? SIZES.remix : SIZES.gate
+    const at = window.getBounds()
+    window.setBounds({
+      x: at.x + at.width - size.width,
+      y: at.y + Math.round((at.height - size.height) / 2),
+      ...size,
+    })
+  })
   // Clicks on the see-through parts belong to whatever is behind them.
   window.webContents.ipc.on('frame:solid', (_, isSolid) => {
     window.setIgnoreMouseEvents(isSolid !== true, { forward: true })
@@ -79,10 +99,10 @@ if (!app.requestSingleInstanceLock()) {
     await link.ready
     ipcMain.handle('link:view', () => link.view())
     ipcMain.handle('link:attach', (_, id) => link.attach(String(id)))
-    ipcMain.handle('link:shift', (_, asked, isReverse) => {
+    ipcMain.handle('link:shift', (_, asked) => {
       const gear = FORWARD.find(known => known === asked)
       return gear
-        ? link.shift(gear, isReverse === true)
+        ? link.shift(gear)
         : { isDone: false, message: 'There is no such gear' }
     })
     ipcMain.handle('link:remix', (_, brief) => {

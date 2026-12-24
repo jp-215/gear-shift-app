@@ -42,7 +42,7 @@ async function enter(linkId: string, model: string, lastActive = 1) {
   const report = (more: object = {}) =>
     post('/state', { linkId, cwd: `/work/${linkId}`, model, status: 'idle', lastActive, ...more })
   await report()
-  const lines: { type: string; id: string; gear: string; isReverse: boolean }[] = []
+  const lines: { type: string; id: string; gear: string }[] = []
   const stream = request({ socketPath, path: `/events?link=${linkId}` }, response => {
     response.on('data', chunk => {
       for (const line of String(chunk).split('\n')) if (line) lines.push(JSON.parse(line))
@@ -76,10 +76,10 @@ test('it attaches to the most recently used session', async () => {
 test('a shift goes to the attached session and waits for its answer', async () => {
   const session = await enter('a', 'claude-opus-5-6')
   await attachedTo('a')
-  const result = link.shift('1', true)
+  const result = link.shift('1')
   await vi.waitFor(() => expect(session.lines).toHaveLength(2))
   const sent = session.lines[1]!
-  expect(sent).toMatchObject({ type: 'shift', gear: '1', isReverse: true })
+  expect(sent).toMatchObject({ type: 'shift', gear: '1' })
   await post('/shifted', { linkId: 'a', id: sent.id, isDone: true, message: 'ok' })
   expect(await result).toEqual({ isDone: true, message: 'ok' })
 })
@@ -94,7 +94,7 @@ test('a model changed in the terminal reaches the window', async () => {
 test('leaving the session ends the app and settles a waiting shift', async () => {
   await enter('a', 'claude-opus-5-6')
   await attachedTo('a')
-  const result = link.shift('1', false)
+  const result = link.shift('1')
   await post('/bye', { linkId: 'a' })
   expect(await result).toMatchObject({ isDone: false })
   expect(onEnd).toHaveBeenCalledOnce()
@@ -131,7 +131,7 @@ test('another session closing changes nothing for this one', async () => {
 test('nonsense is refused', async () => {
   expect(await post('/state', 'not json')).toBe(400)
   expect(await post('/elsewhere', {})).toBe(404)
-  expect(await link.shift('1', false)).toMatchObject({ isDone: false })
+  expect(await link.shift('1')).toMatchObject({ isDone: false })
 })
 
 test('a brief reaches the session once, and its team shows in the view', async () => {

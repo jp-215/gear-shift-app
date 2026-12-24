@@ -4,7 +4,6 @@
   bottom: 0;
   width: 380px;
   height: 580px;
-  transform: scale(0.68);
   transform-origin: right bottom;
 }
 
@@ -22,13 +21,23 @@
 }
 
 .plate {
-  stroke: #ffffff;
-  stroke-width: 1.5;
+  stroke: #e10600;
+  stroke-width: 2;
+}
+
+.stripe {
+  fill: #e10600;
+}
+
+.trim {
+  fill: none;
+  stroke: #e10600;
+  stroke-width: 3;
 }
 
 .screw {
-  fill: #8d9499;
-  stroke: #5b6166;
+  fill: #b4bbc0;
+  stroke: #2d3338;
 }
 
 .slot,
@@ -38,34 +47,30 @@
 }
 
 .slot-edge {
-  fill: #ffffff;
-  stroke: #ffffff;
+  fill: #9aa2a7;
+  stroke: #9aa2a7;
   stroke-width: 11;
 }
 
 .slot-wall {
-  fill: #6d7479;
-  stroke: #6d7479;
+  fill: #3a4046;
+  stroke: #3a4046;
   stroke-width: 8;
 }
 
 .slot {
-  fill: #0a0b0c;
-  stroke: #0a0b0c;
+  fill: #050607;
+  stroke: #050607;
   stroke-width: 5;
   transform: translateY(2px);
 }
 
 .legend {
-  fill: #1c1f21;
+  fill: #f2f2f2;
 }
 
 .legend-M {
-  fill: #74290f;
-}
-
-.legend-R {
-  fill: #8a1510;
+  fill: #ff4a3d;
 }
 
 .number {
@@ -90,8 +95,8 @@
 }
 
 .cap {
-  fill: #17191b;
-  stroke: #9ba2a7;
+  fill: #111315;
+  stroke: #e10600;
   stroke-width: 2.5;
 }
 
@@ -122,7 +127,7 @@
 }
 
 .picks button:focus-visible {
-  outline: 2px solid #1c1f21;
+  outline: 2px solid #e10600;
 }
 
 .knob {

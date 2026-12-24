@@ -1,0 +1,48 @@
+.map {
+  position: absolute;
+  left: 554px;
+  top: 16px;
+  width: 190px;
+  height: 106px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  color: #c3c8cc;
+  background: #07080bd9;
+  border-radius: 12px;
+}
+
+.map .title,
+.map .hud {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+}
+
+.map .hud {
+  color: #f4f5f6;
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.outline {
+  fill: none;
+  stroke: #f2f2f2;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.car {
+  stroke: #07080b;
+  stroke-width: 1.5;
+}
+
+.car.you {
+  fill: #e10600;
+  stroke: #ffffff;
+  stroke-width: 2;
+}

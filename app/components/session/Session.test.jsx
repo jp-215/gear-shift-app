@@ -27,3 +27,21 @@ test('with none, it says how to connect', () => {
   render(<Session {...props} sessions={[]} />)
   expect(screen.getByText('/reload-plugins')).toBeTruthy()
 })
+
+test('beside the gear shift alone, even one session is in a dropdown', () => {
+  render(<Session {...props} isCompact sessions={[one]} attached={one} />)
+  expect(screen.getByRole('option').textContent).toBe('work (aaaa)')
+})
+
+test('the dropdown picks another session', () => {
+  const onAttach = vi.fn()
+  render(<Session {...props} isCompact sessions={[one, two]} attached={one} onAttach={onAttach} />)
+  fireEvent.change(screen.getByRole('combobox', { name: 'Session' }), { target: { value: two.id } })
+  expect(onAttach).toHaveBeenCalledExactlyOnceWith(two.id)
+})
+
+test('the dropdown is off with no session to pick', () => {
+  render(<Session {...props} isCompact sessions={[]} />)
+  expect(screen.getByRole('combobox').hasAttribute('disabled')).toBe(true)
+  expect(screen.getByRole('option').textContent).toBe('No Claude Code session')
+})

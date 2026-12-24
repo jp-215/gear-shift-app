@@ -42,8 +42,7 @@ export type LinkApi = {
   view: () => Promise<LinkView>
   onView: (listener: (view: LinkView) => void) => () => void
   attach: (sessionId: string) => Promise<void>
-  /** `isReverse` also rewinds the last prompt and its reply. */
-  shift: (gear: ForwardGear, isReverse: boolean) => Promise<ShiftResult>
+  shift: (gear: ForwardGear) => Promise<ShiftResult>
   /** Gives the sub team a brief. Its progress arrives with the session's view. */
   remix: (brief: string) => Promise<ShiftResult>
 }

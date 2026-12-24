@@ -17,3 +17,107 @@ button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+/* The gear shift on its own: the window is only as big as the gate and its button. */
+.compact {
+  position: fixed;
+  inset: 0;
+  -webkit-app-region: drag;
+}
+
+/* The knob and the gears take presses, so they stay clickable and draggable by the stick. */
+.compact .knob,
+.compact .picks,
+.compact select,
+.compact button {
+  -webkit-app-region: no-drag;
+}
+
+/* Held to the right, so the gear shift stays put when the window widens for the Remix chat. */
+.dock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 276px;
+  height: 100%;
+}
+
+.compact .remix {
+  left: 6px;
+  top: 8px;
+  width: 376px;
+  height: 514px;
+  -webkit-app-region: no-drag;
+}
+
+/* Under the gate: which session, then what is going on. */
+.compact .picker {
+  position: absolute;
+  left: 8px;
+  top: 398px;
+  width: 260px;
+  height: 30px;
+  padding: 0 8px;
+  font: 700 13px 'Titillium Web', system-ui, sans-serif;
+  color: #f2f2f2;
+  background: #181b1d;
+  border: 1px solid #3a4046;
+  border-radius: 8px;
+}
+
+.compact .status {
+  left: 8px;
+  top: 434px;
+  width: 260px;
+  height: 42px;
+  padding: 0;
+}
+
+.compact .status button {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+}
+
+.compact .status strong {
+  font-size: 15px;
+  line-height: 16px;
+}
+
+.compact .status p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 11px;
+  line-height: 12px;
+  white-space: normal;
+}
+
+.compact .shift {
+  left: 8px;
+  top: 8px;
+  right: auto;
+  bottom: auto;
+  transform-origin: left top;
+}
+
+.expand {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 40px;
+  padding: 0 12px;
+  font: 700 13px 'Titillium Web', system-ui, sans-serif;
+  color: #f2f2f2;
+  background: linear-gradient(#2b2f34, #111315);
+  border: 1px solid #3a4046;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.expand:hover {
+  border-color: #e10600;
+}
