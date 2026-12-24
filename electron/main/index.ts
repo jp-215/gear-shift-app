@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
-import { FRAME } from '../../shared/frame'
+import { COMPACT, FRAME } from '../../shared/frame'
 import { FORWARD } from '../../shared/gears'
 import { openLink } from './link'
 
@@ -9,14 +9,14 @@ const MAX_BRIEF = 20_000
 // Long enough to see the engine stop.
 const FAREWELL_MS = 1200
 
-// Centred down the right-hand display, where the window starts.
-function dockedBounds() {
+// Centred down the right-hand display, at the given size.
+function dockedBounds(size: { width: number; height: number }) {
   const areas = screen.getAllDisplays().map(display => display.workArea)
   const area = areas.reduce((a, b) => (b.x + b.width > a.x + a.width ? b : a))
   return {
-    x: area.x + area.width - FRAME.width - MARGIN,
-    y: area.y + Math.round((area.height - FRAME.height) / 2),
-    ...FRAME,
+    x: area.x + area.width - size.width - MARGIN,
+    y: area.y + Math.round((area.height - size.height) / 2),
+    ...size,
   }
 }
 
@@ -27,8 +27,9 @@ function isOnScreen(at: { x: number; y: number; width: number; height: number })
 }
 
 function openShifter() {
+  let size = COMPACT
   const window = new BrowserWindow({
-    ...dockedBounds(),
+    ...dockedBounds(size),
     title: 'Gear Shift',
     frame: false,
     transparent: true,
@@ -50,11 +51,21 @@ function openShifter() {
 
   // Moves it back only when a display change has left it off every screen.
   const dock = () => {
-    if (!isOnScreen(window.getBounds())) window.setBounds(dockedBounds())
+    if (!isOnScreen(window.getBounds())) window.setBounds(dockedBounds(size))
   }
   screen.on('display-added', dock)
   screen.on('display-removed', dock)
   screen.on('display-metrics-changed', dock)
+  // Grows to the simulation, or shrinks to the gear shift, keeping its centre.
+  window.webContents.ipc.on('frame:full', (_, isFull) => {
+    size = isFull === true ? FRAME : COMPACT
+    const at = window.getBounds()
+    window.setBounds({
+      x: at.x + at.width - size.width,
+      y: at.y + Math.round((at.height - size.height) / 2),
+      ...size,
+    })
+  })
   // Clicks on the see-through parts belong to whatever is behind them.
   window.webContents.ipc.on('frame:solid', (_, isSolid) => {
     window.setIgnoreMouseEvents(isSolid !== true, { forward: true })

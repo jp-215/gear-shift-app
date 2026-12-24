@@ -20,7 +20,7 @@ npm start         # or `npm run dev` while working on it
 
 New Claude Code sessions connect by themselves. In one that was already open, type `/reload-plugins`.
 
-Drag the stick, click a gear, or press 1–4 and M while the window has focus.
+Drag the stick, click a gear, or press 1–4 and M while the window has focus. Hold W or ↑ to push and S or ↓ to brake, or hold the Push and Brake pedals.
 
 ## Good to know
 

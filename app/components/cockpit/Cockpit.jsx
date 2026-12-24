@@ -1,19 +1,39 @@
+import { useRace } from '../../hooks/useRace'
+import { litLights, powerOf } from '../../sim/race'
+import { Track } from '../track/Track'
 import './Cockpit.css'
 
 /** @import { ReactNode } from 'react' */
-/** @import { Gear } from '../../../shared/gears' */
+/** @import { ForwardGear, Gear } from '../../../shared/gears' */
 
 const LIGHTS = 10
-
-/** Two shift lights a gear, and all of them in Remix. @param {Gear | undefined} gear */
-const litBy = gear => (gear === 'M' ? LIGHTS : Number(gear ?? 0) * 2)
+const PEDALS = /** @type {const} */ ([
+  ['push', 'Push'],
+  ['brake', 'Brake'],
+])
 
 /**
- * The driver's view behind the controls: the track, the circuit map and the steering wheel.
+ * How fast the road rolls. A full repeat of the stripes takes longer the slower the car goes.
  *
- * @param {{ gear?: Gear, children: ReactNode }} props
+ * @param {number} speed in m/s
+ * @param {number} repeat the length of one repeat, in pixels
  */
-export function Cockpit({ gear, children }) {
+const roll = (speed, repeat) => ({
+  animationDuration: `${Math.max(0.12, repeat / (speed * 0.8 + 1))}s`,
+  animationPlayState: speed > 0.5 ? 'running' : 'paused',
+})
+
+/**
+ * The driver's view behind the controls: the road, the steering wheel and the circuit map.
+ * The race runs here, a frame at a time, and the pedals drive the player's car.
+ *
+ * @param {{ gear?: Gear, model?: ForwardGear, onHide?: () => void, children: ReactNode }} props
+ */
+export function Cockpit({ gear, model, onHide, children }) {
+  const { race, held, press } = useRace(model)
+  const speed = race.cars.find(car => car.isPlayer)?.speed ?? 0
+  const kmh = Math.round(speed * 3.6)
+  const lit = litLights(speed)
   return (
     <main className="cockpit solid">
       <svg className="scene" viewBox="0 0 760 536" aria-hidden="true">
@@ -40,28 +60,15 @@ export function Cockpit({ gear, children }) {
         <path className="verge" d="M203 160H257L520 290H-60Z" />
         <path d="M216 160H244L470 290H-10Z" fill="url(#tarmac)" />
         <path className="kerb" d="M216 160L-10 290M244 160L470 290" />
-        <path className="kerb stripes" d="M216 160L-10 290M244 160L470 290" />
-        <path className="centre-line" d="M230 160V290" />
-
-        {/* The Remix chat takes the map's place. */}
-        {gear !== 'M' && (
-          <g className="map" transform="translate(554 16)">
-            <rect width="190" height="106" rx="12" />
-            <text x="14" y="21">
-              Monza (approx.)
-            </text>
-            <g transform="translate(11 32) scale(.65)">
-              <path d="M14 70L62 68Q80 66 88 50L106 34L126 36L144 20L176 16L212 10Q236 8 244 30L250 62Q252 84 222 86L150 84L92 84Q40 84 14 70Z" />
-              <circle cx="14" cy="70" r="8" />
-            </g>
-          </g>
-        )}
+        <path className="stripes stripes-left" style={roll(speed, 40)} d="M216 160L-10 290" />
+        <path className="stripes stripes-right" style={roll(speed, 40)} d="M244 160L470 290" />
+        <path className="centre-line" style={roll(speed, 44)} d="M230 160V290" />
 
         <rect y="284" width="760" height="252" fill="#0c0d0f" />
         <rect y="282" width="760" height="3" fill="#2b2f34" />
         <g className="lights">
           {Array.from({ length: LIGHTS }, (_, i) => (
-            <circle key={i} className={i < litBy(gear) ? 'lit' : undefined} cx={131 + i * 22} cy="296" r="6" />
+            <circle key={i} className={i < lit ? 'lit' : undefined} cx={131 + i * 22} cy="296" r="6" />
           ))}
         </g>
         <g className="wheel" transform="translate(230 392) scale(.84)">
@@ -70,9 +77,38 @@ export function Cockpit({ gear, children }) {
           <circle className="rim-edge" r="102" />
           <circle className="rim-edge" r="78" />
           <circle className="hub" r="36" />
-          <text y="13">{gear ?? 'N'}</text>
+          <text className="gear" y="13">
+            {gear ?? 'N'}
+          </text>
+          <text className="speed" y="62">
+            {kmh} km/h
+          </text>
         </g>
       </svg>
+
+      <Track race={race} />
+
+      <div className="pedals solid">
+        {PEDALS.map(([name, label]) => (
+          <button
+            key={name}
+            type="button"
+            aria-label={label}
+            aria-pressed={held[name]}
+            onPointerDown={() => press(name, true)}
+            onPointerUp={() => press(name, false)}
+            onPointerLeave={() => press(name, false)}
+            onPointerCancel={() => press(name, false)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {onHide && (
+        <button type="button" className="expand solid" onClick={onHide}>
+          Hide simulation
+        </button>
+      )}
       {children}
     </main>
   )

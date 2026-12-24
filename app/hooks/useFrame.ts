@@ -1,8 +1,14 @@
 import { useEffect } from 'react'
 import { frame } from '../services/frame'
 
-/** Lets clicks through where nothing is drawn: outside the rounded corners. */
-export function useFrame() {
+/**
+ * Sizes the window to the simulation or the gear shift, and lets clicks through where nothing is drawn.
+ *
+ * @param isFull whether the whole simulation is showing
+ */
+export function useFrame(isFull: boolean) {
+  useEffect(() => frame.setFull(isFull), [isFull])
+
   useEffect(() => {
     let wasSolid: boolean | undefined
     const onMove = (event: MouseEvent) => {

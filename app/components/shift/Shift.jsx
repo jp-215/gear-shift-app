@@ -81,7 +81,7 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
   const lever = `M${knob.x - 6} ${knob.y + 40}H${knob.x + 6}L${foot.x + 8} ${foot.y}Q${foot.x} ${foot.y + 7} ${foot.x - 8} ${foot.y}Z`
 
   return (
-    <div className="shift" style={{ transform: `scale(${SCALE})` }}>
+    <div className="shift solid" style={{ transform: `scale(${SCALE})` }}>
       <svg viewBox="0 0 380 580" aria-hidden="true">
         <defs>
           <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse">

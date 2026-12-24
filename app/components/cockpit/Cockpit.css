@@ -50,42 +50,55 @@
   stroke-width: 8;
 }
 
-.kerb.stripes {
+.stripes {
+  fill: none;
   stroke: #f2f2f2;
+  stroke-width: 8;
   stroke-dasharray: 20 20;
 }
 
+.stripes-left {
+  animation: roll-left linear infinite;
+}
+
+.stripes-right {
+  animation: roll-right linear infinite;
+}
+
 .centre-line {
+  fill: none;
   stroke: #f2f2f2;
   stroke-width: 3;
   stroke-dasharray: 22 22;
   opacity: 0.7;
+  animation: roll-centre linear infinite;
 }
 
-.map rect {
-  fill: #07080b;
-  fill-opacity: 0.85;
+/* Each keyframe moves one full repeat of the dashes along its line, so the loop is seamless. */
+@keyframes roll-left {
+  to {
+    transform: translate(-34.7px, 19.9px);
+  }
 }
 
-.map text {
-  font-size: 13px;
-  fill: #c3c8cc;
+@keyframes roll-right {
+  to {
+    transform: translate(34.7px, 19.9px);
+  }
 }
 
-.map path {
-  fill: none;
-  stroke: #f2f2f2;
-  stroke-width: 5;
-  stroke-linejoin: round;
-}
-
-.map circle,
-.lights .lit {
-  fill: #e10600;
+@keyframes roll-centre {
+  to {
+    transform: translate(0, 44px);
+  }
 }
 
 .lights {
   fill: #2b2f34;
+}
+
+.lights .lit {
+  fill: #e10600;
 }
 
 .rim {
@@ -111,8 +124,62 @@
   stroke-width: 3;
 }
 
-.wheel text {
+.wheel .gear {
+  font-family: 'Titillium Web', system-ui, sans-serif;
   font-size: 38px;
+  font-weight: 900;
   text-anchor: middle;
   fill: #f2f2f2;
+}
+
+.wheel .speed {
+  font-family: 'Titillium Web', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #8a8d96;
+}
+
+.cockpit .expand {
+  left: 392px;
+  top: 494px;
+  right: auto;
+  bottom: auto;
+  width: 104px;
+  height: 30px;
+  font-size: 11px;
+}
+
+.pedals {
+  position: absolute;
+  left: 392px;
+  top: 404px;
+  display: flex;
+  gap: 10px;
+}
+
+.pedals button {
+  width: 46px;
+  height: 84px;
+  padding: 0 0 10px;
+  font: 700 12px 'Titillium Web', system-ui, sans-serif;
+  color: #f2f2f2;
+  background: linear-gradient(#2b2f34, #111315);
+  border: 1px solid #3a4046;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pedals button[aria-pressed='true'] {
+  background: linear-gradient(#e10600, #7a0300);
+  border-color: #e10600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stripes-left,
+  .stripes-right,
+  .centre-line {
+    animation: none;
+  }
 }
