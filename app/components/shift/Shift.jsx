@@ -9,7 +9,7 @@ import './Shift.css'
 
 // The slots seen in perspective: wider apart towards the front of the plate.
 const SLOT_PATH =
-  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 300L279 300L305 440L282 440ZM99 362L281 362L283 378L97 378Z'
+  'M101 300L119 300L98 440L75 440ZM181 300L199 300L201 440L179 440ZM261 362L279 362L305 440L282 440ZM99 362L281 362L283 378L97 378Z'
 /** @type {[number, number, number][]} */
 const SCREWS = [
   [94, 254, 5],
@@ -24,18 +24,17 @@ const LEGENDS = {
   // Beside its slot, where the lever in 4th does not cover it.
   '3': { x: 216, y: 272 },
   '4': { x: 190, y: 470 },
-  M: { x: 269, y: 272 },
-  R: { x: 297, y: 470 },
+  M: { x: 297, y: 470 },
 }
 const KNOB = 52
 // What a full throw of the stick is, in pixels of pointer travel.
 const THROW = { x: 110, y: 62 }
 
 /** @param {Gear} gear */
-const nameOf = gear => (gear === 'M' ? 'Remix' : gear === 'R' ? 'Reverse' : MODELS[gear].name)
+const nameOf = gear => (gear === 'M' ? 'Remix' : MODELS[gear].name)
 /** @param {Gear} gear */
 const labelOf = gear =>
-  gear === 'M' || gear === 'R' ? nameOf(gear) : `Gear ${gear}, ${modelName(gear)}`
+  gear === 'M' ? nameOf(gear) : `Gear ${gear}, ${modelName(gear)}`
 
 /**
  * The gate and its lever.

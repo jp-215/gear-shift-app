@@ -1,4 +1,4 @@
-import type { EngineInterface, Register, SessionMessage } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 // The app may only name a gear; what a gear runs is decided here.
 const GEARS: Record<string, { alias: string; model: string }> = {
@@ -11,7 +11,7 @@ const TICK_MS = 1000
 // The longest a plugin's stream may live; the next tick opens another.
 const STREAM_MS = 600_000
 
-type Shift = { id: string; gear: string; isReverse: boolean }
+type Shift = { id: string; gear: string }
 
 let socketPath = ''
 // Fixed for the life of the process, so a /clear keeps the same link.
@@ -65,35 +65,13 @@ function reason(error: unknown) {
   return error instanceof Error ? error.message : String(error)
 }
 
-// A slash command and its output are kept as user rows too.
-function isPrompt(row: SessionMessage) {
-  return row.role === 'user' && !row.toolResults?.length && !/^\s*(<|$)/.test(row.text)
-}
-
-// Drops the last prompt and all that followed it. Files stay as they are.
-async function rewind($: EngineInterface) {
-  while (status !== 'idle') await $.clock.sleep(300)
-  try {
-    const id = await $.session.id()
-    const rows = await $.session.messages({ id })
-    if ('deny' in rows) return 'Could not read the conversation'
-    const last = rows.findLastIndex(isPrompt)
-    // The engine keeps at least one row in a rewind.
-    if (last < 1) return 'Nothing earlier to rewind to'
-    const loaded = await $.session.load({ id, messages: rows.slice(0, last) })
-    return loaded.skip ?? 'Rewound your last prompt'
-  } catch (error) {
-    return `Could not rewind: ${reason(error)}`
-  }
-}
-
 // One command at a time; shifts made meanwhile collapse into the latest.
 async function drive($: EngineInterface) {
   if (isShifting) return
   isShifting = true
   try {
     while (wanted) {
-      const { id, gear, isReverse } = wanted
+      const { id, gear } = wanted
       wanted = undefined
       const target = GEARS[gear]
       if (!target) continue
@@ -108,7 +86,6 @@ async function drive($: EngineInterface) {
       }
       const model = await $.session.model()
       const isDone = model.startsWith(target.model)
-      if (isDone && isReverse) message = await rewind($)
       await report($).catch(() => {})
       await post($, '/shifted', { id, gear, model, isDone, message }).catch(
         () => {},
@@ -171,7 +148,6 @@ async function listen($: EngineInterface) {
         wanted = {
           id: String(sent.id),
           gear: String(sent.gear),
-          isReverse: sent.isReverse === true,
         }
         void drive($)
       }

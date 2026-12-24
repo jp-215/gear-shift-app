@@ -27,21 +27,15 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
         await travel(SLOTS[gear])
         play(sounds.clunk)
         if (gear === 'M') return send({ type: 'remix' })
-        // Out of Remix the model is still the same, so there is nothing to ask Claude.
-        if (state.isRemix && (gear === 'R' || gear === state.engaged)) {
-          await travel(restOf(state.engaged))
-          return send({ type: 'engaged', gear: state.engaged })
+        // Leaving Remix for the model it already uses: nothing to ask Claude.
+        if (state.isRemix && gear === state.engaged) {
+          await travel(restOf(gear))
+          return send({ type: 'engaged', gear })
         }
-        const target = gear === 'R' ? (state.previous ?? state.engaged) : gear
-        if (!target) throw new Error('Nothing to go back to yet')
-        const { isDone, message } = await session.shift(target, gear === 'R')
-        if (!isDone) throw new Error(message || `${modelName(target)} did not engage`)
-        if (gear === 'R') {
-          await travel(SLOTS[target])
-          play(sounds.clunk)
-        }
-        play(() => sounds.rev(Number(target)))
-        send({ type: 'engaged', gear: target, note: gear === 'R' ? message : undefined })
+        const { isDone, message } = await session.shift(gear)
+        if (!isDone) throw new Error(message || `${modelName(gear)} did not engage`)
+        play(() => sounds.rev(Number(gear)))
+        send({ type: 'engaged', gear })
       } catch (error) {
         play(sounds.grind)
         await travel(restOf(slot))
@@ -53,7 +47,7 @@ export function useShifter(attached: SessionView | undefined, play: (sound: () =
         isShifting.current = false
       }
     },
-    [attachedId, play, slot, state.engaged, state.previous, state.isRemix, travel],
+    [attachedId, play, slot, state.engaged, state.isRemix, travel],
   )
 
   // Another session, or none: start afresh from its model.

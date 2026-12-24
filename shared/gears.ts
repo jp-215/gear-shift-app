@@ -1,6 +1,6 @@
 export type ForwardGear = '1' | '2' | '3' | '4'
 /** M is Remix, which adds the sub team and leaves the model alone. */
-export type Gear = ForwardGear | 'M' | 'R'
+export type Gear = ForwardGear | 'M'
 
 export const MODELS: Record<ForwardGear, { name: string; version: string }> = {
   '1': { name: 'Haiku', version: '5.5' },

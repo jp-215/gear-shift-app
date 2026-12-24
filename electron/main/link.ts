@@ -162,7 +162,7 @@ export function openLink(options: Options) {
       attachedId = id
       changed()
     },
-    shift(gear: ForwardGear, isReverse: boolean) {
+    shift(gear: ForwardGear) {
       const stream = attachedId ? sessions.get(attachedId)?.stream : undefined
       if (!attachedId || !stream) {
         return Promise.resolve({ isDone: false, message: 'Not connected to Claude' })
@@ -171,7 +171,7 @@ export function openLink(options: Options) {
       const sessionId = attachedId
       return new Promise<ShiftResult>(settle => {
         shifts.set(id, { sessionId, settle })
-        stream.write(`${JSON.stringify({ type: 'shift', id, gear, isReverse })}\n`)
+        stream.write(`${JSON.stringify({ type: 'shift', id, gear })}\n`)
       })
     },
     remix(brief: string): ShiftResult {

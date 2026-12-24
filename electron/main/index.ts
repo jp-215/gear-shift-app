@@ -87,10 +87,10 @@ if (!app.requestSingleInstanceLock()) {
     await link.ready
     ipcMain.handle('link:view', () => link.view())
     ipcMain.handle('link:attach', (_, id) => link.attach(String(id)))
-    ipcMain.handle('link:shift', (_, asked, isReverse) => {
+    ipcMain.handle('link:shift', (_, asked) => {
       const gear = FORWARD.find(known => known === asked)
       return gear
-        ? link.shift(gear, isReverse === true)
+        ? link.shift(gear)
         : { isDone: false, message: 'There is no such gear' }
     })
     ipcMain.handle('link:remix', (_, brief) => {
