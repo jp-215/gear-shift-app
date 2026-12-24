@@ -11,7 +11,11 @@ The user shifted into Remix and gave this brief:
 $ARGUMENTS
 </brief>
 
-Run it through the sub team with the Agent tool. Do not do their work yourself.
+The user reads your replies in a small chat window, so keep them short and conversational, in plain text without headings or tables.
+
+If the brief is only a question or a follow-up that needs nothing built or changed, answer it yourself and skip the team.
+
+Otherwise run it through the sub team with the Agent tool. Do not do their work yourself.
 
 1. **Plan.** Launch `gear-shift:planner` with the whole brief and wait for its plan.
 2. **Build.** Launch `gear-shift:builder` for each part or version in the plan. Run them at the same time when they share no files, otherwise one after another. Give each one its part of the plan, the brief, and the files it may touch.

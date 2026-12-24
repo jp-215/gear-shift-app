@@ -1,0 +1,60 @@
+.usage {
+  padding: 6px 8px;
+  overflow-y: auto;
+  font: 700 11px 'Titillium Web', system-ui, sans-serif;
+  line-height: 14px;
+  color: #f2f2f2;
+  background: #181b1d;
+  border: 1px solid #3a4046;
+  border-top: 2px solid #e10600;
+  border-radius: 8px;
+}
+
+.usage h2 {
+  margin: 0 0 4px;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.usage p {
+  margin: 0;
+  padding-top: 20px;
+  text-align: center;
+  color: #c3c8cc;
+}
+
+.usage table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.usage th,
+.usage td {
+  padding: 1px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage th:first-child {
+  width: 30%;
+  text-align: left;
+}
+
+.usage thead th {
+  font-weight: 700;
+  color: #c3c8cc;
+  border-bottom: 1px solid #3a4046;
+}
+
+.usage tbody th {
+  font-weight: 700;
+}
+
+.usage td:last-child {
+  color: #ff5a4f;
+}

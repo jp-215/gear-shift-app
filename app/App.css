@@ -18,7 +18,7 @@ button:focus-visible {
   outline-offset: -2px;
 }
 
-/* The gear shift on its own: the window is only as big as the gate and its button. */
+/* The gear shift on its own: the window is only as big as the gate and what sits under it. */
 .compact {
   position: fixed;
   inset: 0;
@@ -92,6 +92,16 @@ button:focus-visible {
   font-size: 11px;
   line-height: 12px;
   white-space: normal;
+}
+
+/* Under the status: the tokens used. The window is taller to make room, and the button below moves down with it. */
+.compact .usage {
+  position: absolute;
+  left: 8px;
+  top: 482px;
+  width: 260px;
+  height: 104px;
+  -webkit-app-region: no-drag;
 }
 
 .compact .shift {

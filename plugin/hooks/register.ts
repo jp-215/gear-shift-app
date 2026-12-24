@@ -17,21 +17,42 @@ let socketPath = ''
 // Fixed for the life of the process, so a /clear keeps the same link.
 let linkId = ''
 let cwd = ''
-type Member = { id: string; role: string; task: string; status: 'working' | 'done' | 'failed' }
+type Member = {
+  id: string
+  role: string
+  task: string
+  status: 'working' | 'done' | 'failed'
+  report?: string
+}
 
 type Remix = {
   id: string
   brief: string
   status: 'working' | 'done' | 'stopped' | 'failed'
   team: Member[]
+  replies: string[]
   problem?: string
 }
 
 const TEAM = 'gear-shift:'
 // Between two subagents the session can look idle for a moment.
 const QUIET_TICKS = 3
+// What the chat keeps of Claude's side of one brief.
+const MAX_REPLIES = 6
+const MAX_REPLY = 4000
+const MAX_REPORT = 1500
+
+// Redeclared from shared/link.ts: the plugin is installed by copy.
+type ModelTokens = {
+  model: string
+  input: number
+  output: number
+  total: number
+}
 
 let remix: Remix | undefined
+// Running totals per model, in order of first use, subagent turns included.
+const usage: ModelTokens[] = []
 // The turn after the brief has begun, so an idle session means it is over.
 let hasBegun = false
 let quietTicks = 0
@@ -54,11 +75,15 @@ async function post($: EngineInterface, path: string, body: object) {
 }
 
 async function report($: EngineInterface) {
-  const state = { cwd, status, lastActive, model: await $.session.model() }
+  const state = { cwd, status, lastActive, model: await $.session.model(), usage }
   const text = JSON.stringify(state)
   if (text === lastSent) return
   await post($, '/state', state)
   lastSent = text
+}
+
+function clip(text: string, max: number) {
+  return text.length > max ? `${text.slice(0, max)}… (more in the terminal)` : text
 }
 
 function reason(error: unknown) {
@@ -101,7 +126,7 @@ async function tell($: EngineInterface) {
 }
 
 async function start($: EngineInterface, id: string, brief: string) {
-  remix = { id, brief, status: 'working', team: [] }
+  remix = { id, brief, status: 'working', team: [], replies: [] }
   hasBegun = false
   quietTicks = 0
   lastReason = ''
@@ -204,7 +229,10 @@ export const register: Register = on => {
   on('agent.report', async ($, e, next) => {
     if (remix?.team.some(one => one.id === e.agentId)) {
       const ended = e.status === 'completed' ? 'done' : 'failed'
-      const team = remix.team.map(one => (one.id === e.agentId ? { ...one, status: ended } as Member : one))
+      const report = clip(e.text.trim(), MAX_REPORT)
+      const team = remix.team.map(one =>
+        one.id === e.agentId ? ({ ...one, status: ended, report } as Member) : one,
+      )
       remix = { ...remix, team }
       void tell($)
     }
@@ -212,8 +240,30 @@ export const register: Register = on => {
   })
 
   on('turn.complete', async ($, e, next) => {
-    if (e.agentId === undefined) lastReason = e.reason
-    return next(e)
+    const done = await next(e)
+    if (e.usage) {
+      const spent = e.usage
+      let tokens = usage.find(one => one.model === spent.model)
+      if (!tokens) {
+        tokens = { model: spent.model, input: 0, output: 0, total: 0 }
+        usage.push(tokens)
+      }
+      tokens.input +=
+        (spent.input_tokens ?? 0) +
+        (spent.cache_read_input_tokens ?? 0) +
+        (spent.cache_creation_input_tokens ?? 0)
+      tokens.output += spent.output_tokens ?? 0
+      tokens.total = tokens.input + tokens.output
+      if (isLinked) void report($).catch(() => {})
+    }
+    if (e.agentId !== undefined) return done
+    lastReason = e.reason
+    const text = e.answer.trim()
+    if (text && hasBegun && remix?.status === 'working') {
+      remix = { ...remix, replies: [...remix.replies, clip(text, MAX_REPLY)].slice(-MAX_REPLIES) }
+      void tell($)
+    }
+    return done
   })
 
   // Only a person leaving is a certain end. A /clear, a resume or a restart

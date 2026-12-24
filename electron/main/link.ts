@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, rmSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { basename, dirname } from 'node:path'
 import type { ForwardGear } from '../../shared/gears'
-import type { LinkView, Remix, SessionView, ShiftResult } from '../../shared/link'
+import type { LinkView, ModelTokens, Remix, SessionView, ShiftResult } from '../../shared/link'
 
 type Session = SessionView & {
   lastActive: number
@@ -22,7 +22,17 @@ type Options = {
   gatherMs?: number
 }
 
-const MAX_BODY = 64 * 1024
+const MAX_BODY = 256 * 1024
+const MAX_PAST = 10
+
+/** The plugin's totals, with nothing in them the window cannot show. */
+const readUsage = (entries: unknown[]): ModelTokens[] =>
+  entries.flatMap(entry => {
+    if (typeof entry !== 'object' || entry === null) return []
+    const { model, input, output } = entry as Record<string, unknown>
+    const tokens = { input: Number(input) || 0, output: Number(output) || 0 }
+    return [{ model: String(model), ...tokens, total: tokens.input + tokens.output }]
+  })
 
 /** The app's end of the link: every Claude Code session's plugin calls in here. */
 export function openLink(options: Options) {
@@ -33,12 +43,14 @@ export function openLink(options: Options) {
   let gathering: NodeJS.Timeout | undefined
   let hasEnded = false
 
-  const show = ({ id, folder, model, status, remix }: Session): SessionView => ({
+  const show = ({ id, folder, model, status, remix, past, usage }: Session): SessionView => ({
     id,
     folder,
     model,
     status,
     remix,
+    past,
+    usage,
   })
   const view = (): LinkView => {
     const attached = attachedId ? sessions.get(attachedId) : undefined
@@ -119,6 +131,8 @@ export function openLink(options: Options) {
     session.model = String(body.model)
     session.status = body.status === 'busy' || body.status === 'waiting' ? body.status : 'idle'
     session.lastActive = Number(body.lastActive) || 0
+    // Running totals, not a change: they replace what was held. An older plugin sends none.
+    if (Array.isArray(body.usage)) session.usage = readUsage(body.usage)
     sessions.set(id, session)
     if (isNew) expectBack(session)
     if (!attachedId && !hasEnded) gathering ??= setTimeout(pickLatest, gatherMs)
@@ -181,7 +195,8 @@ export function openLink(options: Options) {
         return { isDone: false, message: 'The team is still on the last brief' }
       }
       const id = randomUUID()
-      session.remix = { id, brief, status: 'working', team: [] }
+      if (session.remix) session.past = [...(session.past ?? []), session.remix].slice(-MAX_PAST)
+      session.remix = { id, brief, status: 'working', team: [], replies: [] }
       session.stream.write(`${JSON.stringify({ type: 'remix', id, brief })}\n`)
       changed()
       return { isDone: true, message: '' }
