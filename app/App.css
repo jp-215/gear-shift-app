@@ -1,0 +1,50 @@
+:root {
+  --paint: #163f30;
+  --paint-deep: #0c271d;
+  --cream: #f1e8d0;
+  --ink: #232826;
+  --red: #b3261e;
+  font-family: 'DIN Alternate', 'Avenir Next Condensed', sans-serif;
+  user-select: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.console {
+  position: relative;
+  height: 100vh;
+  padding: 8px 16px;
+  color: var(--cream);
+  background: linear-gradient(var(--paint), var(--paint-deep));
+  border: 1px solid #071812;
+  border-right: 0;
+  border-radius: 22px 0 0 22px;
+  box-shadow: inset 1px 1px 0 #ffffff2b;
+  -webkit-app-region: drag;
+}
+
+button {
+  -webkit-app-region: no-drag;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 1px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+svg text {
+  text-anchor: middle;
+}

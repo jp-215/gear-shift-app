@@ -1,0 +1,13 @@
+.status {
+  height: 24px;
+  margin: 0;
+  overflow: hidden;
+  text-align: center;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.problem {
+  color: #ffb3a4;
+}

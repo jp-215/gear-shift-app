@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gear shifter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: 380px; height: 680px; font-family: 'Barlow Semi Condensed', sans-serif; color: #1c1f21; user-select: none">
+<svg viewBox="0 0 380 680" width="380" height="680" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible">
+<defs>
+<linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5f6"></stop><stop offset=".32" stop-color="#c3c8cc"></stop><stop offset=".5" stop-color="#eceeef"></stop><stop offset=".72" stop-color="#b4babe"></stop><stop offset="1" stop-color="#dde0e2"></stop></linearGradient>
+<linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5055"></stop><stop offset=".18" stop-color="#24282b"></stop><stop offset="1" stop-color="#121415"></stop></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d5358"></stop><stop offset=".22" stop-color="#c9ced2"></stop><stop offset=".38" stop-color="#ffffff"></stop><stop offset=".56" stop-color="#8b9297"></stop><stop offset=".74" stop-color="#2f3437"></stop><stop offset="1" stop-color="#a5abb0"></stop></linearGradient>
+<radialGradient id="ball" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="#6a7176"></stop><stop offset=".22" stop-color="#2d3134"></stop><stop offset=".62" stop-color="#0d0f10"></stop><stop offset=".92" stop-color="#050606"></stop><stop offset="1" stop-color="#3a4044"></stop></radialGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
+<filter id="tight" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"></feGaussianBlur></filter>
+</defs>
+<ellipse cx="190" cy="642" rx="176" ry="20" fill="#000" opacity=".45" filter="url(#soft)"></ellipse>
+<path d="M10 582Q8 600 26 600H354Q372 600 370 582L372 624Q372 646 350 646H30Q8 646 8 624Z" fill="url(#lip)"></path>
+<path d="M96 341H284Q300 341 304 356L369 580Q374 600 354 600H26Q6 600 11 580L76 356Q80 341 96 341Z" fill="url(#plate)" stroke="#ffffff" stroke-width="1.5"></path>
+<g fill="#8d9499" stroke="#5b6166"><ellipse cx="94" cy="354" rx="5" ry="3.6"></ellipse><ellipse cx="286" cy="354" rx="5" ry="3.6"></ellipse><ellipse cx="30" cy="583" rx="7" ry="5"></ellipse><ellipse cx="350" cy="583" rx="7" ry="5"></ellipse></g>
+<g fill="#ffffff" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"><path d="{{ slots }}"></path></g>
+<g fill="#6d7479" stroke="#6d7479" stroke-width="8" stroke-linejoin="round"><path d="{{ slots }}"></path></g>
+<g fill="#0a0b0c" stroke="#0a0b0c" stroke-width="5" stroke-linejoin="round"><path transform="translate(0 2)" d="{{ slots }}"></path></g>
+<g text-anchor="middle" font-weight="700" fill="#1c1f21">
+<g font-size="22"><text x="112" y="372">1</text><text x="216" y="372">3</text><text x="84" y="570">2</text><text x="190" y="570">4</text><text x="296" y="570" fill="#8a1510">R</text></g>
+<g font-size="14" font-weight="600"><text x="111" y="388">Haiku</text><text x="216" y="388">Opus</text><text x="82" y="586">Sonnet</text><text x="190" y="586">Fable</text><text x="298" y="586" fill="#8a1510">Reverse</text><text x="269" y="388" fill="#74290f">Remix</text></g>
+</g>
+<g transform="translate(268 365) scale(.2)" stroke="#74290f" stroke-width="9" stroke-linecap="round"><path d="{{ spark }}"></path></g>
+<path d="{{ shadow }}" stroke="#000" stroke-width="13" stroke-linecap="round" opacity=".3" filter="url(#tight)"></path>
+<path d="{{ shaft }}" fill="url(#chrome)"></path>
+<g transform="{{ knobAt }}">
+<path d="M-15 40H15L10 66H-10Z" fill="url(#chrome)"></path>
+<circle r="52" fill="url(#ball)"></circle>
+<ellipse cx="-17" cy="-31" rx="17" ry="8" transform="rotate(-28 -17 -31)" fill="#ffffff" opacity=".5"></ellipse>
+<ellipse cx="3" cy="-3" rx="29" ry="26" fill="{{ capFill }}" stroke="#9ba2a7" stroke-width="2.5"></ellipse>
+<sc-if value="{{ isRemix }}" hint-placeholder-val="{{ false }}"><g transform="translate(3 -3) scale(.42)" stroke="#d97757" stroke-width="8" stroke-linecap="round"><path d="{{ spark }}"></path></g></sc-if>
+<sc-if value="{{ isDriving }}" hint-placeholder-val="{{ true }}"><path d="M-10 -14V8M3 -14V8M16 -14V8M-10 -3H16" fill="none" stroke="#f2f3f4" stroke-width="2.6" stroke-linecap="round"></path></sc-if>
+</g>
+</svg>
+<sc-for list="{{ gears }}" as="g" hint-placeholder-count="6"><button type="button" aria-label="{{ g.label }}" aria-pressed="{{ g.isOn }}" onClick="{{ g.pick }}" style="position: absolute; left: {{ g.left }}px; top: {{ g.top }}px; width: 76px; height: {{ g.height }}px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer"></button></sc-for>
+<button type="button" aria-label="Gear stick: drag it into a gear" onPointerDown="{{ grab }}" onPointerMove="{{ drag }}" onPointerUp="{{ drop }}" onPointerCancel="{{ drop }}" style="position: absolute; left: {{ knobLeft }}px; top: {{ knobTop }}px; width: 108px; height: 108px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none"></button>
+<div role="status" style="position: absolute; left: 60px; right: 60px; top: 602px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; color: #f4f5f6">{{ badge }}</div>
+<button type="button" aria-label="{{ soundLabel }}" onClick="{{ toggleSound }}" style="position: absolute; left: 14px; top: 601px; width: 44px; height: 44px; padding: 12px; border: 0; background: transparent; color: #d5d9dc; cursor: pointer"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z"></path><path d="{{ soundPath }}"></path></svg></button>
+<button type="button" aria-label="Close Gear Shift" style="position: absolute; right: 14px; top: 601px; width: 44px; height: 44px; padding: 12px; border: 0; background: transparent; color: #d5d9dc; cursor: pointer"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"gear":{"editor":"enum","options":["1","2","3","4","M"],"default":"3"},"onPick":{"editor":null},"$preview":{"width":380,"height":680}}'>
+const AT = { '1': [-1, -1], '2': [-1, 1], '3': [0, -1], '4': [0, 1], M: [1, -1], R: [1, 1] };
+const NAMES = { '1': 'Haiku 5.5', '2': 'Sonnet 5.6', '3': 'Opus 5.6', '4': 'Fable 5.2', M: 'Remix', R: 'Reverse' };
+const SLOTS = 'M101 400L119 400L98 540L75 540ZM181 400L199 400L201 540L179 540ZM261 400L279 400L305 540L282 540ZM99 462L281 462L283 478L97 478Z';
+const SPARK = [44, 38, 46, 36, 42, 40, 45, 37, 43, 39, 46, 36].map((r, i) => {
+  const a = (i * 30 - 84) * Math.PI / 180;
+  return 'M' + (Math.cos(a) * 9).toFixed(1) + ' ' + (Math.sin(a) * 9).toFixed(1) + 'L' + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1);
+}).join('');
+const clamp = (n) => Math.min(1, Math.max(-1, n));
+class Component extends DCLogic {
+  state = { gear: null, pos: null, quiet: false };
+  current() { return this.state.gear ?? this.props.gear ?? '3'; }
+  here() { return this.state.pos ?? AT[this.current()]; }
+  componentDidUpdate(before) {
+    if (before.gear !== this.props.gear && this.props.gear && this.props.gear !== this.current()) {
+      this.setState({ gear: this.props.gear });
+      this.travel(AT[this.props.gear]);
+    }
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.frame); clearTimeout(this.back); }
+  travel(to, done) {
+    cancelAnimationFrame(this.frame);
+    const from = this.here();
+    const path = from[0] === to[0] ? [from, to] : [from, [from[0], 0], [to[0], 0], to];
+    const legs = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
+    const total = legs.reduce((a, b) => a + b, 0);
+    if (!total || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ pos: to }); if (done) done(); return; }
+    const began = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - began) / (total * 130)));
+      let left = total * t * t * (3 - 2 * t), pos = to;
+      for (let i = 0; i < legs.length; i++) {
+        if (legs[i] && left <= legs[i]) { const k = left / legs[i]; pos = [0, 1].map((n) => path[i][n] + (path[i + 1][n] - path[i][n]) * k); break; }
+        left -= legs[i];
+      }
+      this.setState({ pos: t < 1 ? pos : to });
+      if (t < 1) this.frame = requestAnimationFrame(step); else if (done) done();
+    };
+    this.frame = requestAnimationFrame(step);
+  }
+  pick(gear) {
+    clearTimeout(this.back);
+    if (gear === 'R') {
+      const target = this.last ?? this.current();
+      this.travel(AT.R, () => { this.back = setTimeout(() => this.settle(target), 350); });
+    } else this.settle(gear);
+  }
+  settle(gear) {
+    if (gear !== this.current()) this.last = this.current();
+    this.setState({ gear });
+    this.travel(AT[gear]);
+    if (this.props.onPick) this.props.onPick(gear);
+  }
+  pull(u, v) {
+    const [x, y] = this.here();
+    if (y !== 0 && v * Math.sign(y) > 0.2) return [x, clamp(v)];
+    if (Math.abs(v) <= 0.2) return [clamp(u), 0];
+    return [Math.round(clamp(u)), clamp(v)];
+  }
+  renderVals() {
+    const gear = this.current();
+    const [u, v] = this.here();
+    const base = [190 + 92 * u * (1 + 0.13 * v), 470 + 70 * v];
+    const knob = [190 + 110 * u, 205 + 42 * v];
+    const f = (n) => n.toFixed(1);
+    return {
+      slots: SLOTS, spark: SPARK, badge: NAMES[gear],
+      isRemix: gear === 'M', isDriving: gear !== 'M', capFill: gear === 'M' ? '#faf9f5' : '#17191b',
+      shaft: `M${f(knob[0] - 6)} ${f(knob[1] + 40)}L${f(knob[0] + 6)} ${f(knob[1] + 40)}L${f(base[0] + 8)} ${f(base[1])}Q${f(base[0])} ${f(base[1] + 7)} ${f(base[0] - 8)} ${f(base[1])}Z`,
+      shadow: `M${f(base[0] + 4)} ${f(base[1] + 4)}L${f(base[0] + 44)} ${f(base[1] + 30)}`,
+      knobAt: `translate(${f(knob[0])} ${f(knob[1])})`, knobLeft: knob[0] - 54, knobTop: knob[1] - 54,
+      gears: Object.keys(AT).map((id) => ({
+        left: 190 + (AT[id][1] < 0 ? 79 : 106) * AT[id][0] - 38, top: AT[id][1] < 0 ? 352 : 484, height: AT[id][1] < 0 ? 104 : 108,
+        label: (id === 'M' || id === 'R' ? '' : 'Gear ' + id + ', ') + NAMES[id], isOn: id === gear, pick: () => this.pick(id),
+      })),
+      grab: (e) => {
+        cancelAnimationFrame(this.frame); clearTimeout(this.back);
+        e.currentTarget.setPointerCapture(e.pointerId);
+        this.scale = e.currentTarget.getBoundingClientRect().width / 108 || 1;
+        this.grip = { x: e.clientX, y: e.clientY, u, v };
+      },
+      drag: (e) => {
+        if (!this.grip) return;
+        const g = this.grip;
+        this.setState({ pos: this.pull(g.u + (e.clientX - g.x) / this.scale / 110, g.v + (e.clientY - g.y) / this.scale / 62) });
+      },
+      drop: () => {
+        if (!this.grip) return;
+        this.grip = null;
+        const [x, y] = this.here();
+        const hit = Object.keys(AT).find((id) => AT[id][0] === x && y * AT[id][1] > 0.6);
+        if (hit) this.pick(hit); else this.travel(AT[this.current()]);
+      },
+      soundLabel: this.state.quiet ? 'Turn sound on' : 'Turn sound off',
+      soundPath: this.state.quiet ? 'M13 8l4 4M17 8l-4 4' : 'M13 7.5a4 4 0 0 1 0 5M15.3 5.2a7 7 0 0 1 0 9.6',
+      toggleSound: () => this.setState({ quiet: !this.state.quiet }),
+    };
+  }
+}
+</script>
+</body>
+</html>

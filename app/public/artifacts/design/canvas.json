@@ -1,0 +1,7 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-24T18:00:05Z"},"title":"Gear Shift with remix gear","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":800,"title":"Try it: on the desktop","is_interactive":true},
+"Shifter.dc.html":{"x":1360,"y":0,"w":380,"h":680,"title":"Shifter, transparent","is_interactive":true},
+"RemixAsk.dc.html":{"x":0,"y":920,"w":1280,"h":800,"title":"Remix: type your prompt","is_interactive":true},
+"RemixTeam.dc.html":{"x":1360,"y":920,"w":1280,"h":800,"title":"Remix: sub team at work","is_interactive":true},
+"Remix.dc.html":{"x":1820,"y":0,"w":400,"h":616,"title":"Remix chat","is_interactive":true}},
+"order":["Main.dc.html","Shifter.dc.html","Remix.dc.html","RemixAsk.dc.html","RemixTeam.dc.html"],"notes":{},"designSystems":[]}

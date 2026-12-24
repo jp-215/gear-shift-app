@@ -4,18 +4,18 @@ import { defineConfig } from 'electron-vite'
 const POLICY = "default-src 'self'; style-src 'self' 'unsafe-inline'"
 
 export default defineConfig({
-  main: { build: { rollupOptions: { input: 'app/main/index.ts' } } },
+  main: { build: { rollupOptions: { input: 'electron/main/index.ts' } } },
   preload: {
     build: {
       rollupOptions: {
-        input: 'app/preload/index.ts',
+        input: 'electron/preload/index.ts',
         // A sandboxed preload script has to be CommonJS.
         output: { format: 'cjs', entryFileNames: 'index.cjs' },
       },
     },
   },
   renderer: {
-    root: 'app/renderer',
+    root: 'app',
     plugins: [
       react(),
       {
@@ -27,6 +27,6 @@ export default defineConfig({
         ],
       },
     ],
-    build: { rollupOptions: { input: 'app/renderer/index.html' } },
+    build: { rollupOptions: { input: 'app/index.html' } },
   },
 })

@@ -1,5 +1,5 @@
 {
   "name": "gear-shift",
-  "version": "0.1.0",
-  "description": "Lets the Gear Shift desktop app change this session's model."
+  "version": "0.2.0",
+  "description": "Lets the Gear Shift desktop app change this session's model, and adds a planner, builder and reviewer."
 }

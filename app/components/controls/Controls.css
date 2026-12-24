@@ -1,0 +1,19 @@
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.controls button {
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #ffffff1c;
+}

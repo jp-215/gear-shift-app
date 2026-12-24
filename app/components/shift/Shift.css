@@ -1,0 +1,106 @@
+.gate {
+  position: relative;
+}
+
+.plate {
+  stroke: #ffffffa0;
+}
+
+.screw circle {
+  fill: #8b918d;
+  stroke: #6c726e;
+}
+
+.screw path {
+  stroke: #3c423f;
+  stroke-width: 1.6;
+}
+
+.slot,
+.slot-lip {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.slot-lip {
+  stroke: #f4f6f3;
+  stroke-width: 25;
+}
+
+.slot {
+  stroke: #101513;
+  stroke-width: 21;
+}
+
+.legend {
+  fill: var(--ink);
+}
+
+.legend.reverse {
+  fill: var(--red);
+}
+
+.gear {
+  font-size: 25px;
+}
+
+.name {
+  font-size: 14px;
+}
+
+.picks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.picks button {
+  position: absolute;
+  width: 25%;
+  height: 14.5%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.picks button:enabled:hover {
+  background: #0000001a;
+}
+
+.picks button:focus-visible {
+  outline-color: var(--ink);
+}
+
+.stick {
+  -webkit-app-region: no-drag;
+  cursor: grab;
+  touch-action: none;
+}
+
+.stick.held {
+  cursor: grabbing;
+}
+
+.stick.loose,
+.picks button:disabled {
+  cursor: default;
+}
+
+.shade {
+  opacity: 0.3;
+}
+
+.cap {
+  fill: #ece2c8;
+  stroke: #32170a;
+}
+
+.engraving {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}

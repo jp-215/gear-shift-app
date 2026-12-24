@@ -30,9 +30,27 @@ Drag the stick, click a gear, or press 1–4 and R while the window has focus.
 - `/model` also saves your pick as the default for new sessions.
 - Closing the session closes the app. `/clear` does not.
 
+## Layout
+
+```
+app/                    the window (React)
+  components/<name>/    one folder each: <Name>.jsx, <Name>.css, <Name>.test.jsx
+  hooks/                state and behaviour the components share
+  services/             calls to the Claude Code session, and sounds
+  public/artifacts/     design files, copied into the build as they are
+electron/               the desktop side: main process and preload script
+shared/                 gears and message types used by both sides
+plugin/                 what runs inside Claude Code
+  agents/               the planner, builder and reviewer subagents
+  hooks/                the link to the app
+```
+
 ## How it works
 
 `plugin/` runs inside Claude Code and calls the app over a Unix socket in `~/.gear-shift`, which only your user can open.
-The app sends a gear; the plugin decides which command that runs. Nothing leaves your Mac.
+The app sends a gear; the plugin decides which command that runs. Nothing but your normal Claude use leaves your Mac.
+
+The plugin also adds three subagents to your sessions: `gear-shift:planner`, `gear-shift:builder` and `gear-shift:reviewer`.
+They run on the session's model, so the gear you pick applies to them too.
 
 `npm test` and `npm run typecheck` check the code. To remove the plugin: `claude plugin uninstall gear-shift@gear-shift-local`.

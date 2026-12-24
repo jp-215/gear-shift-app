@@ -1,0 +1,26 @@
+.session {
+  padding-top: 8px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.session small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.session select {
+  max-width: 200px;
+  font: inherit;
+  color: var(--cream);
+  background: var(--paint);
+  border: 1px solid #ffffff55;
+  border-radius: 5px;
+  -webkit-app-region: no-drag;
+}
+
+.session code {
+  font: 11px ui-monospace, monospace;
+}

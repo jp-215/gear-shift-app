@@ -5,11 +5,13 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["app", "electron.vite.config.ts"]
+  "include": ["app", "electron", "shared", "*.config.ts", "vitest.setup.ts"]
 }
