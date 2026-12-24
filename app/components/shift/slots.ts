@@ -24,9 +24,21 @@ export const REST: Point = { x: 0, y: NEUTRAL }
 export const restOf = (gear: Gear | undefined) => (gear ? SLOTS[gear] : REST)
 
 const NEUTRAL_BAND = 0.2
+// How far the pointer must pull before the stick gives way: the detent's resistance.
+export const DETENT = 0.3
 const ENGAGE_AT = 0.6
 
 const clamp = (n: number) => Math.min(1, Math.max(-1, n))
+
+/** The stick holds still until the pointer has pulled past its detent, then trails the pointer by that much. */
+export function friction(from: Point, to: Point): Point {
+  const give = (now: number, aim: number) => {
+    const d = aim - now
+    if (Math.abs(d) <= DETENT) return now
+    return aim - Math.sign(d) * DETENT
+  }
+  return { x: give(from.x, to.x), y: give(from.y, to.y) }
+}
 
 /** Where the stick goes when pulled towards `to`: along the slots, never across the plate. */
 export function pull(from: Point, to: Point): Point {
