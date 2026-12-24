@@ -1,10 +1,8 @@
 import { useEffect } from 'react'
 import { frame } from '../services/frame'
 
-/** Fits the window to what is drawn, and lets clicks through where nothing is. */
-export function useFrame(isWide: boolean) {
-  useEffect(() => frame.setWide(isWide), [isWide])
-
+/** Lets clicks through where nothing is drawn: outside the rounded corners. */
+export function useFrame() {
   useEffect(() => {
     let wasSolid: boolean | undefined
     const onMove = (event: MouseEvent) => {

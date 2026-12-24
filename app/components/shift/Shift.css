@@ -1,7 +1,11 @@
 .shift {
-  position: relative;
+  position: absolute;
+  right: 6px;
+  bottom: 0;
   width: 380px;
   height: 580px;
+  transform: scale(0.68);
+  transform-origin: right bottom;
 }
 
 .shift > svg {
@@ -69,7 +73,7 @@
 }
 
 .name {
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .lever-shadow {

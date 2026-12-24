@@ -30,6 +30,8 @@ const LEGENDS = {
 const KNOB = 52
 // What a full throw of the stick is, in pixels of pointer travel.
 const THROW = { x: 110, y: 62 }
+// How large it is drawn; `.shift` in Shift.css has the same number.
+const SCALE = 0.68
 
 /** @param {Gear} gear */
 const nameOf = gear => (gear === 'M' ? 'Remix' : gear === 'R' ? 'Reverse' : MODELS[gear].name)
@@ -65,8 +67,8 @@ export function Shift({ at, engaged, isDisabled, isHeld, onGrab, onDrag, onRelea
     if (!grip.current) return
     const { x, y, from } = grip.current
     onDrag({
-      x: from.x + (event.clientX - x) / THROW.x,
-      y: from.y + (event.clientY - y) / THROW.y,
+      x: from.x + (event.clientX - x) / (THROW.x * SCALE),
+      y: from.y + (event.clientY - y) / (THROW.y * SCALE),
     })
   }
   const release = () => {
